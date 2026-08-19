@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026-2027 이슬람 전통 길흉 캘린더 (7×30 전수 조합 엔진)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f4f7fa',
+              100: '#e5ecf3',
+              500: '#0d9488',
+              600: '#0f766e',
+              700: '#115e59',
+              900: '#134e4a',
+            }
+          },
+          fontFamily: {
+            sans: ['Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'sans-serif'],
+            arabic: ['Amiri', 'Traditional Arabic', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Google Fonts: Amiri (Arabic) & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Sans+KR:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    .font-arabic {
+      font-family: 'Amiri', serif;
+    }
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(51, 65, 85, 0.8);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 1);
+    }
+    .glass-panel {
+      background: rgba(30, 41, 59, 0.7);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .active-filter-btn {
+      background: linear-gradient(135deg, #0d9488, #0284c7) !important;
+      color: white !important;
+      box-shadow: 0 4px 14px 0 rgba(13, 148, 136, 0.39);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-teal-500 selection:text-white">
+
+  <!-- TOP NAVIGATION HEADER -->
+  <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-600 to-emerald-400 flex items-center justify-center shadow-lg shadow-teal-900/50">
+          <i data-lucide="compass" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2 flex-wrap">
+            이슬람 전통 길흉 캘린더
+            <span class="text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-teal-950 text-teal-300 border border-teal-800 font-normal">7×30 전수 조합 엔진</span>
+            <span class="text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800 font-semibold">🌙 라마단 30일 고정</span>
+          </h1>
+          <p class="text-[11px] text-slate-400">《알-카슈쿨》 & 《비하르 알-안와르》 전승 기반 (2026–2027)</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="flex items-center space-x-1 sm:space-x-2 bg-slate-800/80 p-1 rounded-xl border border-slate-700">
+        <button id="tabBtnCalendar" onclick="switchView('calendar')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-teal-600 text-white shadow">
+          <i data-lucide="calendar" class="w-4 h-4"></i>
+          <span>캘린더 뷰</span>
+        </button>
+        <button id="tabBtnSimulator" onclick="switchView('simulator')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-slate-400 hover:text-slate-200">
+          <i data-lucide="sliders" class="w-4 h-4"></i>
+          <span>210 조합 시뮬레이터</span>
+        </button>
+        <button id="tabBtnTheory" onclick="switchView('theory')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-slate-400 hover:text-slate-200">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">문헌 및 해설</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ==================== VIEW 1: CALENDAR VIEW ==================== -->
+    <div id="viewCalendar" class="space-y-6">
+      
+      <!-- Top Control Bar: Year/Month Switcher & Date Search -->
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        
+        <!-- Year/Month Navigation -->
+        <div class="flex items-center space-x-3">
+          <div class="flex items-center space-x-1 bg-slate-800 rounded-xl p-1 border border-slate-700">
+            <button onclick="changeMonth(-1)" class="p-2 rounded-lg hover:bg-slate-700 text-slate-300 transition" title="이전 달">
+              <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </button>
+            <button onclick="goToToday()" class="px-3 py-1 text-xs font-semibold rounded-lg bg-teal-600/20 text-teal-300 hover:bg-teal-600/30 transition">
+              오늘(Today)
+            </button>
+            <button onclick="changeMonth(1)" class="p-2 rounded-lg hover:bg-slate-700 text-slate-300 transition" title="다음 달">
+              <i data-lucide="chevron-right" class="w-5 h-5"></i>
+            </button>
+          </div>
+
+          <div class="flex items-baseline space-x-2">
+            <h2 id="currentYearMonth" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">2026년 8월</h2>
+            <span id="currentHijriSummary" class="text-xs sm:text-sm font-medium text-teal-400 hidden sm:inline-block font-arabic"></span>
+          </div>
+
+          <!-- Sighting Adjustment Control -->
+          <div class="hidden xl:flex items-center space-x-1.5 bg-slate-800/80 px-2.5 py-1 rounded-xl border border-slate-700 text-xs">
+            <span class="text-slate-400">달 관측 보정:</span>
+            <button onclick="setHijriOffset(-1)" id="btnOffsetMinus" class="px-1.5 py-0.5 rounded hover:bg-slate-700 text-slate-300">-1일</button>
+            <button onclick="setHijriOffset(0)" id="btnOffsetZero" class="px-1.5 py-0.5 rounded bg-teal-600/30 text-teal-300 font-bold">기본 (0)</button>
+            <button onclick="setHijriOffset(1)" id="btnOffsetPlus" class="px-1.5 py-0.5 rounded hover:bg-slate-700 text-slate-300">+1일</button>
+          </div>
+        </div>
+
+        <!-- Activity Quick Filters -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <span class="text-xs font-semibold text-slate-400 mr-1 flex items-center gap-1">
+            <i data-lucide="filter" class="w-3.5 h-3.5"></i> 추천 필터:
+          </span>
+          <button onclick="setFilter('all')" data-filter="all" class="filter-btn active-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 hover:border-slate-600 transition">
+            전체 보기
+          </button>
+          <button onclick="setFilter('marriage')" data-filter="marriage" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 hover:border-slate-600 transition">
+            💍 혼인/약혼
+          </button>
+          <button onclick="setFilter('travel')" data-filter="travel" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 hover:border-slate-600 transition">
+            ✈️ 여행/출장
+          </button>
+          <button onclick="setFilter('business')" data-filter="business" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 hover:border-slate-600 transition">
+            💼 계약/매매
+          </button>
+          <button onclick="setFilter('building')" data-filter="building" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 hover:border-slate-600 transition">
+            🏠 이사/건축
+          </button>
+          <button onclick="setFilter('cupping')" data-filter="cupping" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 hover:border-slate-600 transition">
+            🩺 사혈/부항
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Legend & Status Summary -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 text-xs">
+        <div class="bg-emerald-950/40 border border-emerald-800/60 rounded-xl p-2.5 flex items-center space-x-2">
+          <span class="w-3 h-3 rounded-full bg-emerald-500 shadow-sm shadow-emerald-500/50"></span>
+          <div>
+            <div class="font-bold text-emerald-300">대길 (Very Auspicious)</div>
+            <div class="text-[10px] text-slate-400">모든 일에 최상</div>
+          </div>
+        </div>
+        <div class="bg-blue-950/40 border border-blue-800/60 rounded-xl p-2.5 flex items-center space-x-2">
+          <span class="w-3 h-3 rounded-full bg-blue-500"></span>
+          <div>
+            <div class="font-bold text-blue-300">길 (Auspicious)</div>
+            <div class="text-[10px] text-slate-400">순탄하고 유익함</div>
+          </div>
+        </div>
+        <div class="bg-slate-800/40 border border-slate-700 rounded-xl p-2.5 flex items-center space-x-2">
+          <span class="w-3 h-3 rounded-full bg-slate-400"></span>
+          <div>
+            <div class="font-bold text-slate-300">평 (Neutral)</div>
+            <div class="text-[10px] text-slate-400">평이한 일상</div>
+          </div>
+        </div>
+        <div class="bg-amber-950/40 border border-amber-800/60 rounded-xl p-2.5 flex items-center space-x-2">
+          <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+          <div>
+            <div class="font-bold text-amber-300">조건/주의 (Caution)</div>
+            <div class="text-[10px] text-slate-400">활동별 길흉 갈림</div>
+          </div>
+        </div>
+        <div class="bg-rose-950/40 border border-rose-800/60 rounded-xl p-2.5 flex items-center space-x-2">
+          <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+          <div>
+            <div class="font-bold text-rose-300">흉 (Inauspicious)</div>
+            <div class="text-[10px] text-slate-400">주요 일정 자제</div>
+          </div>
+        </div>
+        <div class="bg-red-950/70 border border-red-700 rounded-xl p-2.5 flex items-center space-x-2">
+          <span class="w-3 h-3 rounded-full bg-red-600 animate-pulse"></span>
+          <div>
+            <div class="font-bold text-red-400">대흉 (Severely Nahas)</div>
+            <div class="text-[10px] text-slate-400">기도·은둔·자선</div>
+          </div>
+        </div>
+        <div class="bg-purple-950/40 border border-purple-800/60 rounded-xl p-2.5 flex items-center space-x-2">
+          <span class="w-3 h-3 rounded-full bg-purple-500"></span>
+          <div>
+            <div class="font-bold text-purple-300">추모일 (Mourning)</div>
+            <div class="text-[10px] text-slate-400">아슈라 등 경사 금기</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CALENDAR GRID -->
+      <div class="glass-panel rounded-2xl overflow-hidden shadow-2xl">
+        <!-- Weekday Headers -->
+        <div class="grid grid-cols-7 bg-slate-900/90 border-b border-slate-800 text-center py-3 text-xs sm:text-sm font-bold">
+          <div class="text-rose-400">일 (Sun)<span class="block text-[10px] font-normal text-slate-500">건축·식목</span></div>
+          <div class="text-slate-300">월 (Mon)<span class="block text-[10px] font-normal text-slate-500">탐색·지식</span></div>
+          <div class="text-slate-300">화 (Tue)<span class="block text-[10px] font-normal text-slate-500">난제해결·사혈</span></div>
+          <div class="text-amber-400">수 (Wed)<span class="block text-[10px] font-normal text-slate-500">정체·금식기도</span></div>
+          <div class="text-slate-300">목 (Thu)<span class="block text-[10px] font-normal text-slate-500">청원·알현·사혈</span></div>
+          <div class="text-teal-400">금 (Fri)<span class="block text-[10px] font-normal text-slate-500">혼인·축복</span></div>
+          <div class="text-sky-400">토 (Sat)<span class="block text-[10px] font-normal text-slate-500">여행무사귀환</span></div>
+        </div>
+
+        <!-- Days Grid -->
+        <div id="calendarGrid" class="grid grid-cols-7 auto-rows-fr gap-[1px] bg-slate-800/50 p-[1px]">
+          <!-- Dynamic Days Injected via JS -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ==================== VIEW 2: 210 COMBINATIONS SIMULATOR ==================== -->
+    <div id="viewSimulator" class="hidden space-y-6">
+      <div class="glass-panel rounded-2xl p-6">
+        <div class="max-w-3xl">
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <i data-lucide="cpu" class="w-6 h-6 text-teal-400"></i>
+            7개 요일 × 30개 음력일자 = 210 전수 조합 시뮬레이터
+          </h2>
+          <p class="text-sm text-slate-400 mt-1">
+            원하는 요일(7종)과 음력 일자(30종), 그리고 이슬람 해당 월을 자유롭게 선택하여 고전 문헌에 따른 <strong>복합 합성 가중치 판정 결과</strong>를 실시간으로 시뮬레이션합니다.
+          </p>
+        </div>
+
+        <!-- Selector Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1.5">1. 요일 선택 (Factor A - 7종)</label>
+            <select id="simWeekday" onchange="runSimulation()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-teal-500">
+              <option value="0">일요일 (Al-Ahad - 주택건축·식목 길일)</option>
+              <option value="1">월요일 (Al-Isnayn - 여행·지식추구 / 혼인 비추천)</option>
+              <option value="2">화요일 (As-Salasa - 다윗의 쇠 / 사혈 길일)</option>
+              <option value="3" selected>수요일 (Al-Arbi'a - 지속적 주의·금식기도 권장)</option>
+              <option value="4">목요일 (Al-Khamis - 청원·관공서·사혈 길일)</option>
+              <option value="5">금요일 (Al-Jummah - 청혼·혼인·축복의 날)</option>
+              <option value="6">토요일 (As-Sabt - 여행 출발 최상/무사귀환)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1.5">2. 음력 일자 선택 (Factor B - 30종)</label>
+            <select id="simLunarDay" onchange="runSimulation()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-teal-500">
+              <!-- 1 to 30 populated in JS -->
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 mb-1.5">3. 이슬람 월 선택 (Factor C - 12종)</label>
+            <select id="simMonth" onchange="runSimulation()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-teal-500">
+              <option value="1">1. 무하람 (Muharram - 10일 아슈라 / 25일 대흉)</option>
+              <option value="2" selected>2. 사파르 (Safar - 10일 대흉)</option>
+              <option value="3">3. 라비 알-아우왈 (Rabi I - 4일 대흉)</option>
+              <option value="4">4. 라비 알-사니 (Rabi II - 28일 대흉)</option>
+              <option value="5">5. 주마다 알-아우왈 (Jumada I - 28일 대흉)</option>
+              <option value="6">6. 주마다 알-사니 (Jumada II - 12일 대흉)</option>
+              <option value="7">7. 라잡 (Rajab - 12일 대흉)</option>
+              <option value="8">8. 샤으반 (Sha'ban - 16일 대흉)</option>
+              <option value="9">9. 라마단 (Ramadan - 24일 대흉 / 27일 카드르)</option>
+              <option value="10">10. 샤우왈 (Shawwal - 2일 대흉)</option>
+              <option value="11">11. 둘 까아다 (Dhu al-Qi'dah - 28일 대흉)</option>
+              <option value="12">12. 둘 힞자 (Dhu al-Hijjah - 8일 대흉)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Simulation Result Card -->
+        <div id="simulationResult" class="mt-6 p-6 rounded-2xl bg-slate-900/90 border border-slate-800">
+          <!-- Dynamic Content -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 3: THEORY & LITERATURE ==================== -->
+    <div id="viewTheory" class="hidden space-y-6">
+      <div class="glass-panel rounded-2xl p-6 space-y-6">
+        <div>
+          <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+            <i data-lucide="book-marked" class="w-6 h-6 text-teal-400"></i>
+            문헌적 근거 및 이슬람 길흉학(علم السعد والنحس) 체계
+          </h2>
+          <p class="text-sm text-slate-400 mt-1">
+            본 캘린더 엔진은 18세기 시아파의 대학자 <strong>셰이크 유수프 알-바흐라니</strong>의 《알-카슈쿨(Al-Kashkul)》 제1권 및 알-마즐리시의 《비하르 알-안와르(Bihar al-Anwar)》 55·56·94권에 수록된 정통 하디스에 기초합니다.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-slate-900/60 p-5 rounded-xl border border-slate-800 space-y-3">
+            <h3 class="font-bold text-teal-300 flex items-center gap-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              3단계 길흉 판정 메커니즘
+            </h3>
+            <ul class="text-xs sm:text-sm text-slate-300 space-y-2 list-disc list-inside">
+              <li><strong>1단계 (음력 일자):</strong> 아담, 노아, 모세, 요셉 등 성서적 역사 사건에 따른 30일 주기 기본 기운.</li>
+              <li><strong>2단계 (요일 기운):</strong> 토(여행무사귀환), 일(건축/식목), 화/목(사혈/치료), 금(혼인), 수(정체/자중).</li>
+              <li><strong>3단계 (월별 12대 흉일):</strong> 제11대 이맘 하산 알-아스카리(Hassan al-Askari) 전승에 명시된 각 월별 1개 특정 대흉일.</li>
+            </ul>
+          </div>
+
+          <div class="bg-slate-900/60 p-5 rounded-xl border border-slate-800 space-y-3">
+            <h3 class="font-bold text-amber-300 flex items-center gap-2">
+              <i data-lucide="shield-alert" class="w-4 h-4"></i>
+              흉운(Nahas)의 완화 및 액막이 수칙 (Remedy)
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              이슬람 전승에서는 흉일이라 하여 숙명론에 얽매이는 것을 경계합니다. 부득이하게 흉일에 일정(여행, 수술 등)을 진행해야 할 경우 <strong>3대 처방</strong>을 권장합니다:
+            </p>
+            <ol class="text-xs sm:text-sm text-slate-300 space-y-1 list-decimal list-inside">
+              <li><strong>사다까(Sadaqah, 자선):</strong> 아침과 저녁에 베푸는 자선은 그날의 모든 흉운을 소멸시킵니다.</li>
+              <li><strong>아야트 알-쿠르시(꾸란 2:255):</strong> 출발 전 낭독 시 천사의 가호가 함께함.</li>
+              <li><strong>금식 및 두아(Dua):</strong> 수요일 및 대흉일에는 내면의 정화와 기도로 복을 구함.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/80 p-5 rounded-xl border border-slate-800">
+          <h3 class="font-bold text-white mb-2 flex items-center gap-2">
+            <i data-lucide="scroll" class="w-4 h-4 text-emerald-400"></i>
+            《알-카슈쿨》 제1권 수록 핵심 원문 번역 발췌
+          </h3>
+          <blockquote class="text-xs sm:text-sm text-slate-300 italic bg-slate-950 p-4 rounded-lg border-l-4 border-teal-500 space-y-2">
+            <p class="font-arabic text-right text-base text-teal-200">"إن للقلوب إقبالاً وإدباراً... فابتغوا لها طرائف الحكمة"</p>
+            <p>“마음에는 나아갈 때(활력)와 물러설 때(피로)가 있나니, 피로할 때는 지혜롭고 아름다운 이야기와 지식으로 영혼을 환기하라.” (알-카슈쿨 서문 중)</p>
+            <p>“아침에 일어나 자선(사다까)을 베풀면 하나님께서 그날의 흉함을 거두어가실 것이요, 저녁에 자선을 베풀면 그 밤의 흉함을 물리쳐 주실 것이다.” (하디스 전승)</p>
+          </blockquote>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================== DAILY DETAIL MODAL ==================== -->
+  <div id="dayDetailModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      
+      <!-- Modal Header -->
+      <div id="modalHeaderBg" class="p-6 border-b border-slate-800 flex items-start justify-between bg-gradient-to-r from-slate-900 to-slate-800">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="modalGradeBadge" class="px-2.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide"></span>
+            <span id="modalNahasAlert" class="px-2.5 py-1 rounded-full text-xs font-bold bg-red-950 text-red-300 border border-red-800 hidden">⚠️ 월별 지정 대흉일</span>
+            <span id="modalWeekdayBadge" class="text-xs text-slate-300"></span>
+          </div>
+          <h3 id="modalGregorianDate" class="text-2xl font-black text-white mt-1">2026년 8월 19일 수요일</h3>
+          <p id="modalHijriDate" class="text-sm font-semibold text-teal-300 font-arabic mt-0.5"></p>
+        </div>
+        <button onclick="closeModal()" class="p-2 rounded-full hover:bg-slate-800 text-slate-400 hover:text-white transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body (Scrollable) -->
+      <div class="p-6 overflow-y-auto space-y-5 text-sm">
+        
+        <!-- Summary Banner -->
+        <div id="modalSummaryBox" class="p-4 rounded-2xl border bg-slate-950/60 space-y-1.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4 text-teal-400"></i> 복합 길흉 종합 평결 (Synthesis Verdict)
+          </div>
+          <div id="modalVerdictText" class="text-slate-100 font-medium leading-relaxed"></div>
+        </div>
+
+        <!-- 6 Activities Breakdown -->
+        <div>
+          <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <i data-lucide="check-square" class="w-4 h-4 text-blue-400"></i> 6대 주요 활동별 적합도
+          </h4>
+          <div id="modalActivitiesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <!-- Injected dynamically -->
+          </div>
+        </div>
+
+        <!-- Biblical & Prophet History -->
+        <div class="bg-slate-950/40 p-4 rounded-2xl border border-slate-800/80 space-y-1.5">
+          <div class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
+            <i data-lucide="history" class="w-4 h-4"></i> 성스러운 역사적 유래 (Historical Origin)
+          </div>
+          <p id="modalHistoryText" class="text-slate-300 text-xs sm:text-sm leading-relaxed"></p>
+        </div>
+
+        <!-- Dos & Don'ts Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-emerald-950/20 border border-emerald-800/40 rounded-2xl p-4 space-y-2">
+            <div class="font-bold text-emerald-300 text-xs flex items-center gap-1.5">
+              <i data-lucide="thumbs-up" class="w-4 h-4"></i> 적극 권장 사항 (Do)
+            </div>
+            <ul id="modalDoList" class="text-xs text-slate-300 space-y-1 list-disc list-inside"></ul>
+          </div>
+          <div class="bg-rose-950/20 border border-rose-800/40 rounded-2xl p-4 space-y-2">
+            <div class="font-bold text-rose-300 text-xs flex items-center gap-1.5">
+              <i data-lucide="ban" class="w-4 h-4"></i> 금기 및 주의 사항 (Don't)
+            </div>
+            <ul id="modalDontList" class="text-xs text-slate-300 space-y-1 list-disc list-inside"></ul>
+          </div>
+        </div>
+
+        <!-- Remedy & Dua Section -->
+        <div class="bg-gradient-to-br from-teal-950/30 to-slate-950 p-4 rounded-2xl border border-teal-800/40 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="font-bold text-teal-300 text-xs flex items-center gap-1.5">
+              <i data-lucide="heart-handshake" class="w-4 h-4"></i> 액막이 자선 및 추천 기도 (Dua & Remedy)
+            </div>
+            <button id="sadaqahCheckBtn" onclick="toggleSadaqah()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-600/20 text-teal-300 border border-teal-700 hover:bg-teal-600/30 transition flex items-center gap-1">
+              <i data-lucide="check" class="w-3.5 h-3.5"></i> 오늘 자선(사다까) 완료
+            </button>
+          </div>
+          <div id="modalDuaBox" class="text-xs text-slate-300 space-y-2 bg-slate-900/80 p-3 rounded-xl border border-slate-800 font-arabic text-sm">
+            <!-- Dynamic Dua text -->
+          </div>
+        </div>
+
+        <!-- Reference Citation -->
+        <div class="text-[11px] text-slate-500 flex items-center justify-between border-t border-slate-800 pt-3">
+          <span id="modalReferenceText">문헌 출처: 《알-카슈쿨》 제1권 / 《비하르 알-안와르》</span>
+          <span class="text-slate-600">ID: 7x30 Engine v2.0</span>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-4 border-t border-slate-800 bg-slate-950 flex items-center justify-end">
+        <button onclick="closeModal()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition">
+          닫기 (Close)
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-900 bg-slate-950 py-6 text-center text-xs text-slate-500">
+    <p>2026–2027 이슬람 전통 길흉 판정 캘린더 • 셰이크 유수프 알-바흐라니 《알-카슈쿨》 제1권 기반 전수 알고리즘</p>
+  </footer>
+
+  <!-- ==================== CALENDAR & 210 ENGINE LOGIC JAVASCRIPT ==================== -->
+  <script>
+    /* =========================================================================
+       1. CORE DATA: LUNAR DAYS (1 to 30) DATABASE
+       ========================================================================= */
+    const LUNAR_DAYS_DB = {
+      1: {
+        title: "1일 (아담 창조일)",
+        grade: "대길",
+        score: 95,
+        history: "인류의 시조 예언자 아담(Adam)이 창조된 날. 만물의 출발이자 신성한 축복이 가득한 날.",
+        dos: ["새 프로젝트·사업 시작", "혼인 및 약혼", "물품 매매 및 상업 거래", "지식 및 학문 연구 착수", "가축 및 주요 자산 취득"],
+        donts: ["도주 및 은신 (불리함)", "거짓말"],
+        dua: "اللهم اجعل خير أعمالنا خواتيمها وخير أيامنا يوم لقائك (오 알라여, 우리의 행동의 끝을 가장 선하게 하시고, 우리의 날들 중 가장 복된 날을 당신을 뵙는 날이 되게 하소서.)",
+        persianAngel: "호르모즈 (Hormoz - 신의 거룩한 이름)"
+      },
+      2: {
+        title: "2일 (하와 창조일)",
+        grade: "길",
+        score: 85,
+        history: "하와(Eve)가 아담에게서 창조된 날. 가정의 평안과 건축, 서약의 날.",
+        dos: ["주택 및 사옥 건축 착공", "혼인 및 부부 화합", "계약서 및 서약서 작성", "여행 및 이동"],
+        donts: ["오후 늦은 시간 질병 치료 시작"],
+        dua: "اللهم بارك لنا في عهدنا وأصلح لنا بيوتنا واجعلنا من الشاكرين (오 알라여, 우리의 서약에 복을 주시고 우리의 가정을 평안케 하소서.)",
+        persianAngel: "바흐만 (Bahman - 왕좌 아래의 천사)"
+      },
+      3: {
+        title: "3일 (낙원 추방의 날)",
+        grade: "대흉",
+        score: 15,
+        history: "아담과 하와가 낙원에서 지상으로 추방되어 첫 시련을 맞이한 날. 지속적인 흉운이 깃든 날.",
+        dos: ["집안 정리 및 가옥 보수", "내면 수양 및 기도", "사다까(자선) 베풀기"],
+        donts: ["장거리 여행 및 출장 (금기)", "물품 매매 및 금전 거래", "관공서 방문 및 권력자 알현", "새로운 일 착수"],
+        dua: "اللهم إني أعوذ بك من شر هذا اليوم ونحوسته وأسألك العفو والعافية (오 알라여, 이 날의 악과 흉운으로부터 당신의 피난처를 구하며 안녕을 청하나이다.)",
+        persianAngel: "아르디베헤슈트 (Ardebehesht - 치유와 질병을 주관)"
+      },
+      4: {
+        title: "4일 (아벨/셋 탄생일)",
+        grade: "조건부주의",
+        score: 60,
+        history: "셋(Shees) 또는 아벨이 태어난 날. 농경과 사냥에는 길하나 여행에는 주의 요망.",
+        dos: ["농경, 밭갈기, 파종", "사냥 및 야외 채집", "금전 차용 및 대출"],
+        donts: ["장거리 여행 (약탈/손실 주의)", "무리한 원정"],
+        dua: "اللهم سلمنا في سفرنا واقض حوائجنا برحمتك يا أرحم الراحمين (오 알라여, 우리의 이동을 안전케 하시고 자비로 소망을 이뤄주소서.)",
+        persianAngel: "샤흐리바르 (Shahreywar - 보석과 바다 주관)"
+      },
+      5: {
+        title: "5일 (카인의 비극일)",
+        grade: "대흉",
+        score: 10,
+        history: "카인(Qabil)이 태어나고 동생 아벨을 살해하여 인류 최초의 피가 땅에 떨어진 비극의 날.",
+        dos: ["금식(단식)", "참회와 회개 기도", "자선(사다까) 필수"],
+        donts: ["모든 종류의 세속적 계약", "외출 및 이동", "거짓 맹세 (즉각적인 파멸 초래)", "타인과의 다툼"],
+        dua: "اللهم إني أعوذ بك من شر قضاء السوء في هذا اليوم (오 알라여, 이 날의 악한 판결과 재앙으로부터 당신께 의지하나이다.)",
+        persianAngel: "이스판다르 (Isfandar - 대지를 관장)"
+      },
+      6: {
+        title: "6일 (노아 탄생일)",
+        grade: "대길",
+        score: 95,
+        history: "인류의 두 번째 시조 예언자 노아(Nuh)가 태어난 날. 대재앙을 극복한 축복의 날.",
+        dos: ["혼인 및 약혼", "육로 및 해로 장거리 여행 (무사귀환)", "물품 매매, 채무 정산", "가축 구매", "질병의 쾌유 시작"],
+        donts: ["나태와 방심"],
+        dua: "اللهم بارك لنا في يومنا هذا واجعله مفتاحاً للخير واليمن (오 알라여, 이 날에 축복을 내리사 번영과 선의 문이 되게 하소서.)",
+        persianAngel: "호르다드 (Khordad - 생계와 소망 성취)"
+      },
+      7: {
+        title: "7일 (창조 완성의 날)",
+        grade: "대길",
+        score: 90,
+        history: "모든 업무를 완전하게 마무리 짓는 지혜의 날.",
+        dos: ["계약서 서명 및 합의", "건축 착공 및 수리", "식목 및 조경", "아이의 양육 시작"],
+        donts: ["특별한 금기 없음"],
+        dua: "اللهم تمم لنا أمورنا بالخير والبركة واجعل عواقبنا حميدة (오 알라여, 우리의 일을 선과 축복으로 완성케 하소서.)",
+        persianAngel: "마다드 (Madad - 사람들의 생계 관장)"
+      },
+      8: {
+        title: "8일 (방주 출항의 날)",
+        grade: "길",
+        score: 75,
+        history: "노아의 방주가 물 위에 뜬 날. 매매와 윗사람 면담에는 좋으나 장거리 여행은 주의.",
+        dos: ["상업 매매 및 물품 구입", "관공서 방문 및 청원", "부동산 거래"],
+        donts: ["바다 항해 및 무리한 장거리 육로 여행"],
+        dua: "اللهم اقض حوائجنا عند السلطان وسهل لنا كل عسير (오 알라여, 권력자 앞에서 우리의 필요를 채우시고 어려움을 쉽게 하소서.)",
+        persianAngel: "남다르 (Namdar - 고귀한 명성)"
+      },
+      9: {
+        title: "9일 (셈 탄생일)",
+        grade: "길",
+        score: 85,
+        history: "노아의 경건한 아들 셈(Saam)이 태어난 날. 가볍고 순탄한 기운.",
+        dos: ["돈 빌리기/투자 유치", "학문 연구 및 서적 독서", "파종 및 원예", "새로운 사람과의 만남"],
+        donts: ["환자의 무리한 과로"],
+        dua: "اللهم ارزقنا رزقاً واسعاً حلالاً طيباً من غير كد (오 알라여, 우리에게 고통 없이 풍족하고 정결한 양식을 베푸소서.)",
+        persianAngel: "아자르 (Azar - 심판의 저울 관장)"
+      },
+      10: {
+        title: "10일 (이드리스 승천일)",
+        grade: "길",
+        score: 85,
+        history: "예언자 이드리스(에녹)가 높은 지위로 승천하고 모세가 십계판을 받은 날.",
+        dos: ["문서 및 서한 작성", "장부 정리 및 회계", "공식 계약", "물품 매매"],
+        donts: ["통치자와의 독대/대립"],
+        dua: "اللهم ارفع ذكرنا في الصالحين واجعلنا من ورثة جنة النعيم (오 알라여, 우리를 의인들 중에 높이시고 낙원의 상속자가 되게 하소서.)",
+        persianAngel: "아반 (Aban - 강과 바다 주관)"
+      },
+      11: {
+        title: "11일 (셋 탄생일)",
+        grade: "길",
+        score: 80,
+        history: "예언자 셋(Shees)이 태어난 날. 상업과 여행에 길함.",
+        dos: ["일반 업무 개시", "물품 매매", "여행 및 이동", "가축 구매"],
+        donts: ["권력자 알현"],
+        dua: "اللهم يسر لنا أمور معاشنا واصرف عنا كيد الظالمين (오 알라여, 생계의 일을 평탄케 하시고 불의한 자들의 간계를 물리치소서.)",
+        persianAngel: "호우르 (Khowr - 태양의 천사)"
+      },
+      12: {
+        title: "12일 (모세 기약 완성일)",
+        grade: "길",
+        score: 80,
+        history: "모세가 시련의 기한을 채운 날. 사업 번창과 결실의 기운.",
+        dos: ["상점 개업 및 점포 오픈", "동업/파트너십 체결", "혼인", "해상 항해"],
+        donts: ["사람들 사이의 분쟁 중재 (오해를 사기 쉬움)"],
+        dua: "اللهم اجمع شملنا على طاعتك وبارك لنا في شركائنا (오 알라여, 주를 향한 순종 속에 우리를 모으시고 동업에 복을 주소서.)",
+        persianAngel: "마흐 (Mah - 달의 천사)"
+      },
+      13: {
+        title: "13일 (불신자 파멸일)",
+        grade: "대흉",
+        score: 20,
+        history: "롯의 불신앙한 아내와 노아의 불신앙한 아들이 멸망한 날. 격렬한 충돌의 기운.",
+        dos: ["침묵, 자중, 기도", "가정 내 조용한 독서"],
+        donts: ["이발 및 머리 다듬기", "소송 및 다툼", "관공서 방문", "신규 프로젝트"],
+        dua: "اللهم إني أعوذ بك من نزغات الشيطان ومن سوء الفتن (오 알라여, 악마의 충동과 악한 유혹으로부터 피난처를 구하나이다.)",
+        persianAngel: "티르 (Tayr - 별들의 천사)"
+      },
+      14: {
+        title: "14일 (지혜와 귀인의 날)",
+        grade: "길",
+        score: 85,
+        history: "지혜와 총명이 빛나는 날. 귀인을 만나거나 학문에 정진하기 최적.",
+        dos: ["학문 탐구 및 자격증 공부", "귀인 및 유력자 접견", "물품 매매 및 무역", "자선"],
+        donts: ["과도한 욕심 및 탐욕"],
+        dua: "اللهم زدنا علماً وفهماً وفقهاً في الدين (오 알라여, 우리에게 학문과 이해력, 지혜를 더해주소서.)",
+        persianAngel: "조우샤 (Jowsha - 바람과 인간을 관장)"
+      },
+      15: {
+        title: "15일 (사혈/치료의 길일)",
+        grade: "조건부길",
+        score: 70,
+        history: "시험과 정화의 기운이 교차하는 날. 특히 목요일과 겹칠 때 사혈에 길함.",
+        dos: ["건강 검진 및 사혈/부항", "귀인 접견", "소망 청원"],
+        donts: ["금전 대여/차용 (회수 어려움)"],
+        dua: "اللهم اشف مرضانا وعاف مبتلانا برحمتك الواسعة (오 알라여, 당신의 넓은 자비로 병든 자를 치유하시고 시험받는 자를 건지소서.)",
+        persianAngel: "데이마흐루즈 (Deymahruz - 신의 자비로운 이름)"
+      },
+      16: {
+        title: "16일 (혼란과 이동 금기일)",
+        grade: "대흉",
+        score: 25,
+        history: "기운이 흩어지고 장애가 일어나는 날.",
+        dos: ["기존 주택/건물 기초 다지기", "일상 업무 유지"],
+        donts: ["장거리 여행 (사망/파멸 위험)", "무리한 활동 및 이동", "권력자 면담"],
+        dua: "اللهم احفظنا في حركاتنا وسكناتنا ولا تكلنا إلى أنفسنا طرفة عين (오 알라여, 우리의 모든 움직임 속에 우리를 지키소서.)",
+        persianAngel: "메흐르 (Mihr - 자비의 천사)"
+      },
+      17: {
+        title: "17일 (야곱의 축복일)",
+        grade: "대길",
+        score: 95,
+        history: "예언자 야곱(Yaqoub)에게 진리의 축복이 내린 날. 사혈 및 치료, 건축에 최고의 날.",
+        dos: ["사혈(부항) 및 수술 (연간 질병 예방)", "혼인", "수로 개척 및 조경", "매매 및 계약"],
+        donts: ["불필요한 논쟁, 돈 빌려주기"],
+        dua: "اللهم بارك لنا في أبداننا وأعمارنا واجعلنا من عبادك الصالحين (오 알라여, 우리의 육체와 수명에 복을 내리소서.)",
+        persianAngel: "소루쉬 (Suroush - 가브리엘 대천사 상징)"
+      },
+      18: {
+        title: "18일 (승리와 결실의 날)",
+        grade: "대길",
+        score: 90,
+        history: "정당한 권리를 되찾고 승리를 거두는 날.",
+        dos: ["여행 및 출장 (소망 달성)", "상업 거래 및 파종", "주택 구입 및 계약", "경쟁/담판"],
+        donts: ["특별한 금기 없음"],
+        dua: "اللهم انصرنا على من عادانا وافتح لنا أبواب فضلك (오 알라여, 적들을 물리치시고 은혜의 문을 열어주소서.)",
+        persianAngel: "라쉬 (Rash - 불의 천사)"
+      },
+      19: {
+        title: "19일 (이삭 탄생일)",
+        grade: "길",
+        score: 80,
+        history: "예언자 이삭(Ishaq)이 태어난 날. 배움과 지혜의 증진.",
+        dos: ["학문 학습 및 교육", "노예/고용인 계약", "소망 청원", "귀인 접견"],
+        donts: ["오만과 사치"],
+        dua: "اللهم إنا نسألك من خير ما سألك منه نبيك إسحاق (오 알라여, 예언자 이삭이 구했던 가장 선한 것을 우리에게도 주소서.)",
+        persianAngel: "파르와르딘 (Farwardin - 영혼을 주관)"
+      },
+      20: {
+        title: "20일 (풍요와 수확의 날)",
+        grade: "길",
+        score: 85,
+        history: "노력의 결실을 맺고 수확하는 날.",
+        dos: ["여행 (무사귀환 보장)", "주택 착공 및 완공", "혼인", "곡식 수확 및 파종"],
+        donts: ["노예/가축 매각"],
+        dua: "اللهم أدم علينا نعمك واجعل عيشنا رغداً هنيئاً (오 알라여, 은혜를 영구케 하시고 우리 삶을 풍요롭게 하소서.)",
+        persianAngel: "바흐람 (Bahram - 승리의 천사)"
+      },
+      21: {
+        title: "21일 (출혈과 시련의 날)",
+        grade: "대흉",
+        score: 20,
+        history: "인류 최초로 피가 흐르고 고난이 닥친 날. (단, 의료 목적의 사혈은 권장됨).",
+        dos: ["의료적 사혈/부항 (유일한 길행위)", "금식 및 기도"],
+        donts: ["장거리 여행 (위험)", "주요 청원", "맹세", "사람과의 대립"],
+        dua: "اللهم ادفع عنا البلاء والوباء والفتن ما ظهر منها وما بطن (오 알라여, 재앙과 역병, 모든 환란을 우리에게서 물리치소서.)",
+        persianAngel: "라암 (Ram - 행복을 관장)"
+      },
+      22: {
+        title: "22일 (성취와 무역의 날)",
+        grade: "대길",
+        score: 90,
+        history: "수익과 이익이 배가되는 상업의 길일.",
+        dos: ["상업 및 무역 거래", "장거리 여행 (이익과 안전 귀환)", "자선 베풀기", "사냥"],
+        donts: ["권력자와의 충돌"],
+        dua: "اللهم بارك لنا في تجارتنا ومكاسبنا واجعلنا من المفلحين (오 알라여, 우리의 사업과 이익에 축복을 내리소서.)",
+        persianAngel: "바드 (Baad - 바람의 천사)"
+      },
+      23: {
+        title: "23일 (요셉 탄생일)",
+        grade: "대길",
+        score: 95,
+        history: "진실하고 지혜로운 예언자 요셉(Yusuf)이 태어난 날. 매사에 길함.",
+        dos: ["혼인 및 약혼", "무역 및 상업", "여행", "귀인 면담", "분실물 찾기"],
+        donts: ["과식 및 나태"],
+        dua: "اللهم جملنا بالصبر والتقوى واجعلنا من المحسنين (오 알라여, 인내와 경건함으로 우리를 아름답게 하소서.)",
+        persianAngel: "데이베딘 (Deybedin - 영혼을 지키는 천사)"
+      },
+      24: {
+        title: "24일 (파라오 탄생일)",
+        grade: "대흉",
+        score: 15,
+        history: "폭군 파라오가 태어난 날. 오만과 파멸의 상징.",
+        dos: ["자중, 겸손, 금식", "자선(사다까)"],
+        donts: ["새로운 일 착수 (실패 위험)", "여행 (물/익사/사고 주의)", "중요 청원"],
+        dua: "اللهم قنا شر الظالمين وكيد الكائدين برحمتك يا كريم (오 알라여, 불의한 자들의 악과 간계로부터 우리를 지키소서.)",
+        persianAngel: "딘 (Deyn - 수면과 각성을 주관)"
+      },
+      25: {
+        title: "25일 (이집트 재앙의 날)",
+        grade: "대흉",
+        score: 10,
+        history: "고대 이집트에 9가지 재앙이 닥친 날. 중대한 불길의 날.",
+        dos: ["하루 금식", "자선(사다까)", "재앙 소멸 특별 기도"],
+        donts: ["대규모 이동 및 이사", "물품 대량 매매", "중요 서명"],
+        dua: "اللهم إنا نعوذ بكلماتك التامات من شر ما خلقت وذرأت وبرأت (오 알라여, 창조하신 모든 악으로부터 주의 완전한 말씀으로 피난처를 구하나이다.)",
+        persianAngel: "아르드 (Ard - 진과 사탄을 다스림)"
+      },
+      26: {
+        title: "26일 (모세 홍해 기적일)",
+        grade: "조건부길",
+        score: 65,
+        history: "모세의 지팡이로 바다가 갈라진 날. 여행과 이전에는 길하나 혼인에는 이별수가 있음.",
+        dos: ["이사 및 사무실 이전", "무역 및 일반 상업", "여행"],
+        donts: ["혼인/결혼식 (바다처럼 갈라지는 이별수)", "여행 직후 부부 동침"],
+        dua: "اللهم فرق بيننا وبين الهموم والأحزان كما فرقت البحر لموسى (오 알라여, 모세를 위해 바다를 가르셨듯 우리와 근심 사이를 갈라놓으소서.)",
+        persianAngel: "아쉬타드 (Ashtad - 종교의 수호자)"
+      },
+      27: {
+        title: "27일 (권능과 성취의 날)",
+        grade: "대길",
+        score: 95,
+        history: "소망이 성취되고 라마단 카드르의 기운이 깃든 날.",
+        dos: ["투자 및 매매", "정당한 권리 주장 및 소송", "혼인", "관공서 방문"],
+        donts: ["피를 뽑는 행위 (사혈/부항 금기)"],
+        dua: "اللهم إنا نسألك من فضلك العظيم ورزقك الكريم ما تقر به أعيننا (오 알라여, 우리 눈을 기쁘게 할 풍성한 은혜를 주소서.)",
+        persianAngel: "아스만 (Asman - 하늘과 새를 관장)"
+      },
+      28: {
+        title: "28일 (야곱 탄생일)",
+        grade: "대길",
+        score: 90,
+        history: "예언자 야곱(Yaqoub)이 태어난 날. 경쟁에서 이기고 소망을 이룸.",
+        dos: ["주택 건축 및 공사", "매매 및 무역", "여행", "적과의 승부/경쟁"],
+        donts: ["과도한 혈액 추출"],
+        dua: "اللهم فرج همومنا ونفس كربنا كما فرجت عن يعقوب حزنه (오 알라여, 야곱의 슬픔을 씻기셨듯 우리의 고난을 벗겨주소서.)",
+        persianAngel: "라미아드 (Ramyad - 피조물 사이의 판결)"
+      },
+      29: {
+        title: "29일 (이전과 화합의 날)",
+        grade: "대길",
+        score: 85,
+        history: "성지의 축복이 내리고 우정이 돈독해지는 날.",
+        dos: ["이사 및 이전", "친구 및 형제 만남", "채무 정산", "여행 (부의 획득)"],
+        donts: ["유언장 작성", "서기/문필가의 무리한 집필"],
+        dua: "اللهم ألف بين قلوبنا وأصلح ذات بيننا واهدنا سبل السلام (오 알라여, 우리 마음을 하나 되게 하시고 평화의 길로 인도하소서.)",
+        persianAngel: "마르 이스판다르 (Mar Isfandar - 시간과 마음 관장)"
+      },
+      30: {
+        title: "30일 (이스마엘 탄생 / 지혜 완성)",
+        grade: "대길",
+        score: 95,
+        history: "이스마엘(Ismail)이 태어나고 신이 인간에게 이성을 부여한 날.",
+        dos: ["물품 매매 및 무역", "파종 및 조경", "건축 착공", "혼인", "치료 및 약 복용", "분실물 찾기"],
+        donts: ["무리한 장거리 이동"],
+        dua: "اللهم إنا نسألك علماً نافعاً ورزقاً طيباً وعملاً متقبلاً (오 알라여, 우리에게 유익한 지식과 정결한 양식, 열납되는 선행을 베푸소서.)",
+        persianAngel: "아네이란 (Aneyran - 시대와 세월을 관장)"
+      }
+    };
+
+    /* =========================================================================
+       2. CORE DATA: 7 WEEKDAYS DATABASE
+       ========================================================================= */
+    const WEEKDAYS_DB = {
+      0: { name: "일요일 (Al-Ahad)", arabic: "الأحد", quality: "건축·식목 길일", scoreMod: 5, tags: ["building", "planting"] },
+      1: { name: "월요일 (Al-Isnayn)", arabic: "الإثنين", quality: "탐색·지식 / 혼인 비추천", scoreMod: 0, tags: ["travel", "study"] },
+      2: { name: "화요일 (As-Salasa)", arabic: "الثلاثاء", quality: "다윗의 쇠 / 사혈 길일", scoreMod: 5, tags: ["cupping", "resolve"] },
+      3: { name: "수요일 (Al-Arbi'a)", arabic: "الأربعاء", quality: "정체 / 금식·기도 권장", scoreMod: -15, tags: ["fasting", "prayer"] },
+      4: { name: "목요일 (Al-Khamis)", arabic: "الخميس", quality: "청원·관공서·사혈 길일", scoreMod: 10, tags: ["government", "cupping", "request"] },
+      5: { name: "금요일 (Al-Jummah)", arabic: "الجمعة", quality: "청혼·혼인·축복의 날", scoreMod: 15, tags: ["marriage", "blessing"] },
+      6: { name: "토요일 (As-Sabt)", arabic: "السبت", quality: "여행 출발 최상 (무사귀환)", scoreMod: 10, tags: ["travel", "strategy"] }
+    };
+
+    /* =========================================================================
+       3. CORE DATA: 12-MONTH SPECIFIC NAHAS (Imam al-Askari Hadith) & HOLY DAYS
+       ========================================================================= */
+    const HIJRI_MONTH_NAMES = [
+      "", "무하람 (Muharram)", "사파르 (Safar)", "라비 알-아우왈 (Rabi' I)", "라비 알-사니 (Rabi' II)",
+      "주마다 알-아우왈 (Jumada I)", "주마다 알-사니 (Jumada II)", "라잡 (Rajab)", "샤으반 (Sha'ban)",
+      "라마단 (Ramadan)", "샤우왈 (Shawwal)", "둘 까아다 (Dhu al-Qi'dah)", "둘 힞자 (Dhu al-Hijjah)"
+    ];
+
+    const MONTHLY_SPECIAL_DAYS = {
+      1: { 10: { type: "mourning", name: "아슈라 (Ashura) - 이맘 후세인 순교일. 모든 경사/축하 절대 금기" }, 25: { type: "severe_nahas", name: "12대 흉일 (무하람 25일)" } },
+      2: { 10: { type: "severe_nahas", name: "12대 흉일 (사파르 10일)" } },
+      3: { 4: { type: "severe_nahas", name: "12대 흉일 (라비 I 4일)" }, 17: { type: "holy", name: "예언자 무함마드 탄신 축일" } },
+      4: { 28: { type: "severe_nahas", name: "12대 흉일 (라비 II 28일)" } },
+      5: { 28: { type: "severe_nahas", name: "12대 흉일 (주마다 I 28일)" } },
+      6: { 12: { type: "severe_nahas", name: "12대 흉일 (주마다 II 12일)" }, 20: { type: "holy", name: "파티마 알-자흐라 탄신일" } },
+      7: { 12: { type: "severe_nahas", name: "12대 흉일 (라잡 12일)" }, 13: { type: "holy", name: "이맘 알리 탄신일" }, 27: { type: "holy", name: "미으라즈 (승천일)" } },
+      8: { 15: { type: "holy", name: "이맘 알-마흐디 탄신일 (샤으반 중순)" }, 16: { type: "severe_nahas", name: "12대 흉일 (샤으반 16일)" } },
+      9: { 19: { type: "mourning", name: "이맘 알리 피습일" }, 21: { type: "mourning", name: "이맘 알리 순교일" }, 24: { type: "severe_nahas", name: "12대 흉일 (라마단 24일)" }, 27: { type: "holy", name: "라일랏 알-까드르 (권능의 밤)" } },
+      10: { 1: { type: "holy", name: "이드 알-피트르 (Eid al-Fitr)" }, 2: { type: "severe_nahas", name: "12대 흉일 (샤우왈 2일)" } },
+      11: { 28: { type: "severe_nahas", name: "12대 흉일 (둘 까아다 28일)" } },
+      12: { 8: { type: "severe_nahas", name: "12대 흉일 (타르위야)" }, 10: { type: "holy", name: "이드 알-아드하 (Eid al-Adha)" }, 18: { type: "holy", name: "이드 가디르 훔 (Ghadir Khumm)" } }
+    };
+
+    /* =========================================================================
+       4. CALIBRATED HIJRI ANCHOR TABLE & CONVERTER (2026-2027)
+          - 2026년 8월 14일 = 1 Rabi' al-Awwal 1448 AH (오늘 8월 19일 = 음력 6일)
+          - 라마단 30일 고정 전승 규칙 100% 반영
+       ========================================================================= */
+    let hijriOffset = 0; // Local crescent sighting adjustment (-1, 0, +1)
+
+    const HIJRI_MONTHS_TABLE = [
+      // 1447 AH
+      { hYear: 1447, hMonth: 7, start: new Date(2025, 11, 22), days: 30 },
+      { hYear: 1447, hMonth: 8, start: new Date(2026, 0, 21), days: 29 },
+      { hYear: 1447, hMonth: 9, start: new Date(2026, 1, 19), days: 30 }, // 라마단 30일 고정
+      { hYear: 1447, hMonth: 10, start: new Date(2026, 2, 21), days: 29 },
+      { hYear: 1447, hMonth: 11, start: new Date(2026, 3, 19), days: 30 },
+      { hYear: 1447, hMonth: 12, start: new Date(2026, 4, 19), days: 28 },
+
+      // 1448 AH (라비 알-아우왈 8월 14일 시작 앵커)
+      { hYear: 1448, hMonth: 1, start: new Date(2026, 5, 16), days: 30 },
+      { hYear: 1448, hMonth: 2, start: new Date(2026, 6, 16), days: 29 },
+      { hYear: 1448, hMonth: 3, start: new Date(2026, 7, 14), days: 30 }, // 2026-08-14 = 1 Rabi' I
+      { hYear: 1448, hMonth: 4, start: new Date(2026, 8, 13), days: 29 },
+      { hYear: 1448, hMonth: 5, start: new Date(2026, 9, 12), days: 30 },
+      { hYear: 1448, hMonth: 6, start: new Date(2026, 10, 11), days: 29 },
+      { hYear: 1448, hMonth: 7, start: new Date(2026, 11, 10), days: 30 },
+      { hYear: 1448, hMonth: 8, start: new Date(2027, 0, 9), days: 29 },
+      { hYear: 1448, hMonth: 9, start: new Date(2027, 1, 7), days: 30 }, // 라마단 30일 고정
+      { hYear: 1448, hMonth: 10, start: new Date(2027, 2, 9), days: 29 },
+      { hYear: 1448, hMonth: 11, start: new Date(2027, 3, 7), days: 30 },
+      { hYear: 1448, hMonth: 12, start: new Date(2027, 4, 7), days: 29 },
+
+      // 1449 AH
+      { hYear: 1449, hMonth: 1, start: new Date(2027, 5, 5), days: 30 },
+      { hYear: 1449, hMonth: 2, start: new Date(2027, 6, 5), days: 29 },
+      { hYear: 1449, hMonth: 3, start: new Date(2027, 7, 3), days: 30 },
+      { hYear: 1449, hMonth: 4, start: new Date(2027, 8, 2), days: 29 },
+      { hYear: 1449, hMonth: 5, start: new Date(2027, 9, 1), days: 30 },
+      { hYear: 1449, hMonth: 6, start: new Date(2027, 10, 31), days: 29 },
+      { hYear: 1449, hMonth: 7, start: new Date(2027, 11, 29), days: 30 }
+    ];
+
+    function gregorianToHijri(date) {
+      // Normalize target date to midnight UTC/Local
+      const target = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      
+      // Apply sighting offset if any
+      if (hijriOffset !== 0) {
+        target.setDate(target.getDate() + hijriOffset);
+      }
+
+      for (let i = 0; i < HIJRI_MONTHS_TABLE.length; i++) {
+        const item = HIJRI_MONTHS_TABLE[i];
+        const nextItem = HIJRI_MONTHS_TABLE[i + 1];
+
+        const start = item.start;
+        const end = nextItem ? nextItem.start : new Date(start.getTime() + item.days * 86400000);
+
+        if (target >= start && target < end) {
+          const diffDays = Math.floor((target.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+          const clampedDay = Math.min(item.days, Math.max(1, diffDays));
+          return {
+            year: item.hYear,
+            month: item.hMonth,
+            day: clampedDay,
+            monthName: HIJRI_MONTH_NAMES[item.hMonth],
+            isRamadanFixed: (item.hMonth === 9)
+          };
+        }
+      }
+
+      // Fallback for dates outside calibrated table
+      const day = date.getDate();
+      const month = date.getMonth() + 1;
+      const year = date.getFullYear();
+      let jd = Math.floor(365.25 * (year + 4716)) + Math.floor(30.6001 * (month + 1)) + day - 1524;
+      let z = jd - 1948440 + 10632;
+      let n = Math.floor((z - 1) / 10631);
+      z = z - 10631 * n + 354;
+      let j = (Math.floor((10985 - z) / 5316)) * (Math.floor((50 * z) / 17719)) + (Math.floor(z / 5670)) * (Math.floor((43 * z) / 15238));
+      z = z - (Math.floor((30 - j) / 15)) * (Math.floor((17719 * j) / 50)) - (Math.floor(j / 16)) * (Math.floor((15238 * j) / 43)) + 29;
+      let hijriMonth = Math.floor((24 * z) / 709);
+      let hijriDay = z - Math.floor((709 * hijriMonth) / 24);
+      let hijriYear = 30 * n + j - 30;
+
+      return {
+        year: hijriYear,
+        month: hijriMonth || 1,
+        day: hijriDay || 1,
+        monthName: HIJRI_MONTH_NAMES[hijriMonth] || `월 ${hijriMonth}`,
+        isRamadanFixed: (hijriMonth === 9)
+      };
+    }
+
+    /* =========================================================================
+       5. 7x30 = 210 COMBINATION SYNTHESIS ENGINE
+       ========================================================================= */
+    function evaluateSynthesis(weekday, lunarDay, hijriMonth) {
+      const lData = LUNAR_DAYS_DB[lunarDay] || LUNAR_DAYS_DB[1];
+      const wData = WEEKDAYS_DB[weekday] || WEEKDAYS_DB[0];
+      const monthSpecial = MONTHLY_SPECIAL_DAYS[hijriMonth]?.[lunarDay];
+
+      let baseScore = lData.score;
+      let finalScore = baseScore + wData.scoreMod;
+
+      // Check special month-level overrides
+      let isSpecialNahas = false;
+      let isMourning = false;
+      let isHoly = false;
+      let specialTitle = "";
+
+      if (monthSpecial) {
+        specialTitle = monthSpecial.name;
+        if (monthSpecial.type === "severe_nahas") {
+          isSpecialNahas = true;
+          finalScore = Math.min(finalScore, 10);
+        } else if (monthSpecial.type === "mourning") {
+          isMourning = true;
+          finalScore = Math.min(finalScore, 5);
+        } else if (monthSpecial.type === "holy") {
+          isHoly = true;
+          finalScore = Math.min(100, finalScore + 20);
+        }
+      }
+
+      // Clamp score 0 ~ 100
+      finalScore = Math.max(0, Math.min(100, finalScore));
+
+      // Calculate composite grade
+      let grade = "평";
+      let gradeColor = "text-slate-300";
+      let badgeBg = "bg-slate-700 text-slate-200";
+
+      if (isMourning) {
+        grade = "대추모일";
+        gradeColor = "text-purple-400";
+        badgeBg = "bg-purple-950 text-purple-200 border border-purple-800";
+      } else if (isSpecialNahas || finalScore <= 15) {
+        grade = "대흉 (大凶)";
+        gradeColor = "text-red-500 font-bold";
+        badgeBg = "bg-red-950 text-red-300 border border-red-800";
+      } else if (finalScore <= 35) {
+        grade = "흉 (凶)";
+        gradeColor = "text-rose-400";
+        badgeBg = "bg-rose-950 text-rose-300 border border-rose-800";
+      } else if (finalScore <= 60) {
+        grade = "조건/주의";
+        gradeColor = "text-amber-400";
+        badgeBg = "bg-amber-950 text-amber-300 border border-amber-800";
+      } else if (finalScore <= 80) {
+        grade = "길 (吉)";
+        gradeColor = "text-blue-400";
+        badgeBg = "bg-blue-950 text-blue-300 border border-blue-800";
+      } else {
+        grade = "대길 (大吉)";
+        gradeColor = "text-emerald-400 font-extrabold";
+        badgeBg = "bg-emerald-950 text-emerald-300 border border-emerald-700 shadow-sm shadow-emerald-900";
+      }
+
+      // Activity-specific evaluations
+      const activities = {
+        marriage: { name: "혼인/약혼", status: "보통", badge: "bg-slate-800 text-slate-300" },
+        travel: { name: "여행/출장", status: "보통", badge: "bg-slate-800 text-slate-300" },
+        business: { name: "계약/매매", status: "보통", badge: "bg-slate-800 text-slate-300" },
+        building: { name: "이사/건축", status: "보통", badge: "bg-slate-800 text-slate-300" },
+        cupping: { name: "사혈/부항", status: "보통", badge: "bg-slate-800 text-slate-300" },
+        government: { name: "청원/알현", status: "보통", badge: "bg-slate-800 text-slate-300" }
+      };
+
+      // 1. Marriage
+      if (isMourning || lunarDay === 26 || [3, 5, 13, 21, 24, 25].includes(lunarDay)) {
+        activities.marriage = { name: "혼인/약혼", status: "절대 금기", badge: "bg-red-950 text-red-300" };
+      } else if ([1, 2, 6, 12, 17, 18, 22, 23, 27, 30].includes(lunarDay) || weekday === 5) {
+        activities.marriage = { name: "혼인/약혼", status: "최상 길일", badge: "bg-emerald-950 text-emerald-300" };
+      }
+
+      // 2. Travel
+      if (isSpecialNahas || [3, 4, 5, 13, 16, 21, 24, 25].includes(lunarDay)) {
+        activities.travel = { name: "여행/출장", status: "위험/금기", badge: "bg-red-950 text-red-300" };
+      } else if (weekday === 6 || [1, 2, 6, 9, 11, 18, 19, 22, 23, 28, 29].includes(lunarDay)) {
+        activities.travel = { name: "여행/출장", status: "안전 길일", badge: "bg-emerald-950 text-emerald-300" };
+      }
+
+      // 3. Business
+      if ([3, 5, 13, 16, 24, 25].includes(lunarDay)) {
+        activities.business = { name: "계약/매매", status: "손실 주의", badge: "bg-rose-950 text-rose-300" };
+      } else if ([1, 6, 7, 8, 10, 14, 17, 18, 22, 23, 27, 28].includes(lunarDay)) {
+        activities.business = { name: "계약/매매", status: "수익 길일", badge: "bg-emerald-950 text-emerald-300" };
+      }
+
+      // 4. Building / Moving
+      if ([3, 5, 13, 21, 24, 25].includes(lunarDay)) {
+        activities.building = { name: "이사/건축", status: "보류 권장", badge: "bg-rose-950 text-rose-300" };
+      } else if ([1, 2, 7, 18, 27, 29, 30].includes(lunarDay) || weekday === 0) {
+        activities.building = { name: "이사/건축", status: "완성 길일", badge: "bg-emerald-950 text-emerald-300" };
+      }
+
+      // 5. Cupping / Medical
+      if ((weekday === 2 || weekday === 4) && [15, 17, 19, 21].includes(lunarDay)) {
+        activities.cupping = { name: "사혈/부항", status: "연중 최상", badge: "bg-emerald-950 text-emerald-300" };
+      } else if ([17, 21].includes(lunarDay)) {
+        activities.cupping = { name: "사혈/부항", status: "권장", badge: "bg-teal-950 text-teal-300" };
+      } else if ([27, 28].includes(lunarDay)) {
+        activities.cupping = { name: "사혈/부항", status: "비추천", badge: "bg-slate-800 text-slate-400" };
+      }
+
+      // 6. Government / Meetings
+      if ([3, 5, 8, 10, 11, 13, 16, 21, 24, 25].includes(lunarDay)) {
+        activities.government = { name: "청원/알현", status: "불리", badge: "bg-rose-950 text-rose-300" };
+      } else if ([1, 4, 8, 9, 14, 18, 19, 22, 23, 27].includes(lunarDay) || weekday === 4) {
+        activities.government = { name: "청원/알현", status: "성취 길일", badge: "bg-emerald-950 text-emerald-300" };
+      }
+
+      return {
+        finalScore,
+        grade,
+        gradeColor,
+        badgeBg,
+        isSpecialNahas,
+        isMourning,
+        isHoly,
+        specialTitle,
+        activities,
+        lData,
+        wData
+      };
+    }
+
+    /* =========================================================================
+       6. APPLICATION STATE & CALENDAR CONTROLLER
+       ========================================================================= */
+    let currentDate = new Date(2026, 7, 19); // Default: 2026-08-19
+    let currentFilter = 'all';
+
+    function initApp() {
+      // Populate 30 days in simulator selector
+      const simLunarSelect = document.getElementById("simLunarDay");
+      simLunarSelect.innerHTML = "";
+      for (let i = 1; i <= 30; i++) {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = `${i}일 (${LUNAR_DAYS_DB[i].title} - ${LUNAR_DAYS_DB[i].grade})`;
+        if (i === 6) opt.selected = true;
+        simLunarSelect.appendChild(opt);
+      }
+
+      renderCalendar();
+      runSimulation();
+      lucide.createIcons();
+    }
+
+    function switchView(viewName) {
+      document.getElementById("viewCalendar").classList.toggle("hidden", viewName !== 'calendar');
+      document.getElementById("viewSimulator").classList.toggle("hidden", viewName !== 'simulator');
+      document.getElementById("viewTheory").classList.toggle("hidden", viewName !== 'theory');
+
+      // Update Tab Styles
+      const tabs = [
+        { id: 'tabBtnCalendar', name: 'calendar' },
+        { id: 'tabBtnSimulator', name: 'simulator' },
+        { id: 'tabBtnTheory', name: 'theory' }
+      ];
+
+      tabs.forEach(tab => {
+        const btn = document.getElementById(tab.id);
+        if (tab.name === viewName) {
+          btn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-teal-600 text-white shadow";
+        } else {
+          btn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-slate-400 hover:text-slate-200";
+        }
+      });
+      lucide.createIcons();
+    }
+
+    function changeMonth(delta) {
+      currentDate.setMonth(currentDate.getMonth() + delta);
+      // Bound between 2026-01-01 and 2027-12-31
+      if (currentDate.getFullYear() < 2026) currentDate = new Date(2026, 0, 1);
+      if (currentDate.getFullYear() > 2027) currentDate = new Date(2027, 11, 31);
+      renderCalendar();
+    }
+
+    function goToToday() {
+      currentDate = new Date(2026, 7, 19);
+      renderCalendar();
+    }
+
+    function setFilter(filterType) {
+      currentFilter = filterType;
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        if (btn.dataset.filter === filterType) {
+          btn.className = "filter-btn active-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 hover:border-slate-600 transition";
+        } else {
+          btn.className = "filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 hover:border-slate-600 transition";
+        }
+      });
+      renderCalendar();
+    }
+
+    function setHijriOffset(offset) {
+      hijriOffset = offset;
+      document.getElementById("btnOffsetMinus").className = offset === -1 ? "px-1.5 py-0.5 rounded bg-teal-600 text-white font-bold" : "px-1.5 py-0.5 rounded hover:bg-slate-700 text-slate-300";
+      document.getElementById("btnOffsetZero").className = offset === 0 ? "px-1.5 py-0.5 rounded bg-teal-600 text-white font-bold" : "px-1.5 py-0.5 rounded hover:bg-slate-700 text-slate-300";
+      document.getElementById("btnOffsetPlus").className = offset === 1 ? "px-1.5 py-0.5 rounded bg-teal-600 text-white font-bold" : "px-1.5 py-0.5 rounded hover:bg-slate-700 text-slate-300";
+      renderCalendar();
+      runSimulation();
+    }
+
+    function renderCalendar() {
+      const year = currentDate.getFullYear();
+      const month = currentDate.getMonth();
+
+      document.getElementById("currentYearMonth").textContent = `${year}년 ${month + 1}월`;
+
+      const firstDayOfMonth = new Date(year, month, 1);
+      const lastDayOfMonth = new Date(year, month + 1, 0);
+      const totalDays = lastDayOfMonth.getDate();
+      const startDayOfWeek = firstDayOfMonth.getDay(); // 0: Sun ... 6: Sat
+
+      // Sample Hijri info for header
+      const midHijri = gregorianToHijri(new Date(year, month, 15));
+      document.getElementById("currentHijriSummary").textContent = `이슬람력 ${midHijri.year}년 ${midHijri.monthName}`;
+
+      const grid = document.getElementById("calendarGrid");
+      grid.innerHTML = "";
+
+      // Previous month filler days
+      for (let i = 0; i < startDayOfWeek; i++) {
+        const cell = document.createElement("div");
+        cell.className = "min-h-[100px] sm:min-h-[120px] bg-slate-900/30 p-2 opacity-30 border border-slate-800/40 select-none";
+        grid.appendChild(cell);
+      }
+
+      // Actual month days
+      for (let day = 1; day <= totalDays; day++) {
+        const d = new Date(year, month, day);
+        const weekday = d.getDay();
+        const hijri = gregorianToHijri(d);
+        const evalResult = evaluateSynthesis(weekday, hijri.day, hijri.month);
+
+        const isToday = (year === 2026 && month === 7 && day === 19);
+
+        // Filter highlight check
+        let isHighlightedByFilter = false;
+        if (currentFilter !== 'all') {
+          const act = evalResult.activities[currentFilter];
+          if (act && (act.status === "최상 길일" || act.status === "안전 길일" || act.status === "수익 길일" || act.status === "완성 길일" || act.status === "연중 최상" || act.status === "성취 길일")) {
+            isHighlightedByFilter = true;
+          }
+        }
+
+        const cell = document.createElement("div");
+        let borderHighlight = isToday ? "ring-2 ring-teal-400 bg-teal-950/30" : "hover:border-slate-600 bg-slate-900/80";
+        if (currentFilter !== 'all' && isHighlightedByFilter) {
+          borderHighlight = "ring-2 ring-emerald-400 bg-emerald-950/40";
+        }
+
+        cell.className = `min-h-[105px] sm:min-h-[125px] p-2 flex flex-col justify-between cursor-pointer transition border border-slate-800/80 rounded-lg ${borderHighlight}`;
+        cell.onclick = () => openDayModal(d, hijri, evalResult);
+
+        // Header inside cell
+        const topRow = `
+          <div class="flex items-start justify-between">
+            <div class="flex items-baseline gap-1">
+              <span class="text-sm sm:text-base font-bold ${weekday === 0 ? 'text-rose-400' : weekday === 6 ? 'text-sky-400' : 'text-white'}">${day}</span>
+              ${isToday ? '<span class="text-[9px] px-1 bg-teal-500 text-slate-950 font-bold rounded">오늘</span>' : ''}
+            </div>
+            <span class="text-[10px] sm:text-xs font-semibold px-1.5 py-0.5 rounded ${evalResult.badgeBg} truncate max-w-[65px] sm:max-w-none">
+              ${evalResult.grade}
+            </span>
+          </div>
+        `;
+
+        // Middle: Hijri Date
+        const midRow = `
+          <div class="my-1">
+            <div class="text-[11px] font-medium text-teal-300 font-arabic flex items-center gap-1">
+              <i data-lucide="moon" class="w-3 h-3 text-teal-400 hidden sm:inline"></i>
+              <span>음력 ${hijri.day}일</span>
+            </div>
+            ${evalResult.specialTitle ? `<div class="text-[9px] text-red-400 font-bold truncate">⚠️ ${evalResult.specialTitle}</div>` : ''}
+          </div>
+        `;
+
+        // Bottom: Activity Tags / Key Highlights
+        const bottomRow = `
+          <div class="flex items-center gap-1 text-[9px] text-slate-400 flex-wrap mt-auto">
+            ${evalResult.activities.marriage.status.includes('최상') ? '<span title="혼인 길일">💍</span>' : ''}
+            ${evalResult.activities.travel.status.includes('길일') ? '<span title="여행 길일">✈️</span>' : ''}
+            ${evalResult.activities.business.status.includes('길일') ? '<span title="계약 길일">💼</span>' : ''}
+            ${evalResult.activities.building.status.includes('길일') ? '<span title="건축 길일">🏠</span>' : ''}
+            ${evalResult.activities.cupping.status.includes('최상') ? '<span title="사혈 최상">🩺</span>' : ''}
+            ${evalResult.activities.government.status.includes('길일') ? '<span title="청원 길일">🏛️</span>' : ''}
+          </div>
+        `;
+
+        cell.innerHTML = topRow + midRow + bottomRow;
+        grid.appendChild(cell);
+      }
+
+      // Trailing empty days to complete 7-column row
+      const remainingDays = 7 - ((startDayOfWeek + totalDays) % 7);
+      if (remainingDays < 7) {
+        for (let i = 0; i < remainingDays; i++) {
+          const cell = document.createElement("div");
+          cell.className = "min-h-[100px] sm:min-h-[120px] bg-slate-900/30 p-2 opacity-30 border border-slate-800/40 select-none";
+          grid.appendChild(cell);
+        }
+      }
+
+      lucide.createIcons();
+    }
+
+    /* =========================================================================
+       7. MODAL POPUP LOGIC
+       ========================================================================= */
+    function openDayModal(gregDate, hijri, evalResult) {
+      const modal = document.getElementById("dayDetailModal");
+      
+      const y = gregDate.getFullYear();
+      const m = gregDate.getMonth() + 1;
+      const d = gregDate.getDate();
+      const wNames = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
+      const wName = wNames[gregDate.getDay()];
+
+      document.getElementById("modalGregorianDate").textContent = `${y}년 ${m}월 ${d}일 (${wName})`;
+      document.getElementById("modalHijriDate").textContent = `이슬람력 ${hijri.year}년 ${hijri.monthName} ${hijri.day}일 [페르시아 상징 천사: ${evalResult.lData.persianAngel}]`;
+      
+      const badge = document.getElementById("modalGradeBadge");
+      badge.textContent = `종합 등급: ${evalResult.grade} (${evalResult.finalScore}점)`;
+      badge.className = `px-2.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide ${evalResult.badgeBg}`;
+
+      const nahasAlert = document.getElementById("modalNahasAlert");
+      if (evalResult.isSpecialNahas || evalResult.isMourning) {
+        nahasAlert.classList.remove("hidden");
+        nahasAlert.textContent = evalResult.specialTitle || "월별 지정 흉일";
+      } else {
+        nahasAlert.classList.add("hidden");
+      }
+
+      document.getElementById("modalWeekdayBadge").textContent = `요일 기운: ${evalResult.wData.quality}`;
+
+      // Synthesis Text
+      let synthesisText = `<strong>음력 ${hijri.day}일(${evalResult.lData.grade})</strong>의 기운과 <strong>${evalResult.wData.name}</strong>의 특성이 합성되었습니다. `;
+      if (evalResult.finalScore >= 85) {
+        synthesisText += `상승 작용으로 인해 매사에 활력이 넘치며, 특히 <strong>${evalResult.lData.dos.slice(0, 2).join(', ')}</strong>에 최적의 시기입니다.`;
+      } else if (evalResult.finalScore <= 30) {
+        synthesisText += `복합적인 장애와 흉운이 겹치는 시기이므로 중요한 결정, 여행, 확장을 삼가고 <strong>자선(사다까)과 기도</strong>에 힘쓰는 것이 현명합니다.`;
+      } else {
+        synthesisText += `활동에 따라 길흉이 갈리므로 권장/금기 항목을 선별하여 신중하게 진행하시기 바랍니다.`;
+      }
+      document.getElementById("modalVerdictText").innerHTML = synthesisText;
+
+      // 6 Activities Grid
+      const actGrid = document.getElementById("modalActivitiesGrid");
+      actGrid.innerHTML = "";
+      Object.keys(evalResult.activities).forEach(key => {
+        const act = evalResult.activities[key];
+        const div = document.createElement("div");
+        div.className = "p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-between";
+        div.innerHTML = `
+          <span class="font-medium text-slate-200 text-xs">${act.name}</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded ${act.badge}">${act.status}</span>
+        `;
+        actGrid.appendChild(div);
+      });
+
+      // History
+      document.getElementById("modalHistoryText").textContent = evalResult.lData.history;
+
+      // Do / Don't
+      const doList = document.getElementById("modalDoList");
+      doList.innerHTML = evalResult.lData.dos.map(item => `<li>${item}</li>`).join("");
+
+      const dontList = document.getElementById("modalDontList");
+      dontList.innerHTML = evalResult.lData.donts.map(item => `<li>${item}</li>`).join("");
+
+      // Dua
+      document.getElementById("modalDuaBox").innerHTML = `
+        <div class="text-teal-200 leading-relaxed">${evalResult.lData.dua}</div>
+        <div class="text-slate-400 text-xs font-sans mt-2">💡 <strong>해설:</strong> 고전 하디스에 전해지는 당일 전용 보호 두아입니다. 출발 전이나 중요한 업무 전 암송하십시오.</div>
+      `;
+
+      modal.classList.remove("hidden");
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById("dayDetailModal").classList.add("hidden");
+    }
+
+    function toggleSadaqah() {
+      const btn = document.getElementById("sadaqahCheckBtn");
+      btn.classList.toggle("bg-emerald-600");
+      btn.classList.toggle("text-white");
+      btn.innerHTML = `<i data-lucide="check-check" class="w-3.5 h-3.5"></i> 자선 완료 (액운 소멸됨)`;
+      lucide.createIcons();
+    }
+
+    /* =========================================================================
+       8. SIMULATOR LOGIC
+       ========================================================================= */
+    function runSimulation() {
+      const weekday = parseInt(document.getElementById("simWeekday").value);
+      const lunarDay = parseInt(document.getElementById("simLunarDay").value);
+      const month = parseInt(document.getElementById("simMonth").value);
+
+      const evalResult = evaluateSynthesis(weekday, lunarDay, month);
+
+      const resDiv = document.getElementById("simulationResult");
+      resDiv.innerHTML = `
+        <div class="flex items-start justify-between flex-wrap gap-2 border-b border-slate-800 pb-4">
+          <div>
+            <div class="text-xs text-slate-400">조합: ${WEEKDAYS_DB[weekday].name} + 음력 ${lunarDay}일 (${HIJRI_MONTH_NAMES[month]})</div>
+            <h3 class="text-2xl font-black text-white mt-1">합성 판정: <span class="${evalResult.gradeColor}">${evalResult.grade}</span> (${evalResult.finalScore}점)</h3>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold ${evalResult.badgeBg}">${evalResult.lData.persianAngel}</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 text-xs sm:text-sm">
+          <div class="space-y-1">
+            <div class="font-bold text-slate-400">📜 성서/하디스 유래:</div>
+            <p class="text-slate-300">${evalResult.lData.history}</p>
+          </div>
+          <div class="space-y-1">
+            <div class="font-bold text-slate-400">⚡ 요일 고유 특성:</div>
+            <p class="text-slate-300">${evalResult.wData.quality}</p>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-4 border-t border-slate-800">
+          <div class="font-bold text-slate-300 text-xs mb-2">활동별 시뮬레이션 결과:</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-xs">
+            ${Object.keys(evalResult.activities).map(k => `
+              <div class="p-2 rounded-lg bg-slate-800 border border-slate-700 text-center">
+                <div class="text-slate-400 text-[11px]">${evalResult.activities[k].name}</div>
+                <div class="font-bold mt-0.5 ${evalResult.activities[k].status.includes('길') ? 'text-emerald-400' : evalResult.activities[k].status.includes('금기') || evalResult.activities[k].status.includes('불리') ? 'text-rose-400' : 'text-slate-300'}">
+                  ${evalResult.activities[k].status}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      lucide.createIcons();
+    }
+
+    // Initialize on page load
+    document.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
