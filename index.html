@@ -2,8 +2,12 @@
 <html lang="ko" class="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#030712">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>2026-2027 이슬람 전통 길흉 캘린더 (7×30 전수 조합 엔진)</title>
+  
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -13,8 +17,8 @@
         extend: {
           colors: {
             brand: {
-              50: '#f4f7fa',
-              100: '#e5ecf3',
+              50: '#f0fdf4',
+              100: '#dcfce7',
               500: '#0d9488',
               600: '#0f766e',
               700: '#115e59',
@@ -22,249 +26,353 @@
             }
           },
           fontFamily: {
-            sans: ['Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'sans-serif'],
+            sans: ['-apple-system', 'BlinkMacSystemFont', 'Pretendard', 'SF Pro Text', 'Apple SD Gothic Neo', 'Noto Sans KR', 'sans-serif'],
             arabic: ['Amiri', 'Traditional Arabic', 'serif'],
           }
         }
       }
     }
   </script>
+  
   <!-- Google Fonts: Amiri (Arabic) & Noto Sans KR -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Sans+KR:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
+  
   <style>
-    body {
-      font-family: 'Noto Sans KR', sans-serif;
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
     }
+    
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', 'SF Pro Text', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      padding-top: var(--sat);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
     .font-arabic {
       font-family: 'Amiri', serif;
     }
-    /* Custom Scrollbars */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+
+    /* Hide Scrollbar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
     }
-    ::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.6);
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(51, 65, 85, 0.8);
-      border-radius: 4px;
+
+    /* Custom Webkit Scrollbars for desktop */
+    @media (min-width: 768px) {
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: rgba(15, 23, 42, 0.6);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(51, 65, 85, 0.8);
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(100, 116, 139, 1);
+      }
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(100, 116, 139, 1);
-    }
+
     .glass-panel {
-      background: rgba(30, 41, 59, 0.7);
-      backdrop-filter: blur(12px);
+      background: rgba(17, 24, 39, 0.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
+
+    .glass-card {
+      background: rgba(31, 41, 55, 0.6);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
     .active-filter-btn {
       background: linear-gradient(135deg, #0d9488, #0284c7) !important;
-      color: white !important;
-      box-shadow: 0 4px 14px 0 rgba(13, 148, 136, 0.39);
+      color: #ffffff !important;
+      border-color: #0284c7 !important;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.35);
+    }
+
+    /* Smooth Bottom Sheet Animation for iOS */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.8; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Safe Area Padding Utilities */
+    .pb-nav {
+      padding-bottom: calc(var(--sab) + 4.75rem);
     }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-teal-500 selection:text-white">
+<body class="bg-gray-950 text-slate-100 min-h-screen flex flex-col selection:bg-teal-500 selection:text-white pb-nav md:pb-6">
 
-  <!-- TOP NAVIGATION HEADER -->
-  <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur border-b border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center space-x-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-teal-600 to-emerald-400 flex items-center justify-center shadow-lg shadow-teal-900/50">
-          <i data-lucide="compass" class="w-6 h-6 text-white"></i>
+  <!-- TOP HEADER (iOS Safe & Compact) -->
+  <header class="sticky top-0 z-40 bg-gray-950/90 backdrop-blur-xl border-b border-gray-800/80">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <!-- Brand & Title -->
+      <div class="flex items-center space-x-2.5 min-w-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-teal-500 to-emerald-400 flex items-center justify-center shadow-md shadow-teal-900/40 flex-shrink-0">
+          <i data-lucide="compass" class="w-4 h-4 sm:w-5 sm:h-5 text-white"></i>
         </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2 flex-wrap">
-            이슬람 전통 길흉 캘린더
-            <span class="text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-teal-950 text-teal-300 border border-teal-800 font-normal">7×30 전수 조합 엔진</span>
-            <span class="text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800 font-semibold">🌙 라마단 30일 고정</span>
-          </h1>
-          <p class="text-[11px] text-slate-400">《알-카슈쿨》 & 《비하르 알-안와르》 전승 기반 (2026–2027)</p>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm sm:text-base font-bold text-white tracking-tight truncate">이슬람 전통 길흉 캘린더</h1>
+            <span class="text-[9px] sm:text-[10px] px-1.5 py-0.2 rounded-md bg-teal-950 text-teal-300 border border-teal-800 font-medium hidden sm:inline-block">7×30 엔진</span>
+          </div>
+          <p class="text-[10px] sm:text-[11px] text-slate-400 truncate">《알-카슈쿨》 전승 (2026–2027)</p>
         </div>
       </div>
 
-      <!-- Navigation Tabs -->
-      <div class="flex items-center space-x-1 sm:space-x-2 bg-slate-800/80 p-1 rounded-xl border border-slate-700">
-        <button id="tabBtnCalendar" onclick="switchView('calendar')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-teal-600 text-white shadow">
-          <i data-lucide="calendar" class="w-4 h-4"></i>
-          <span>캘린더 뷰</span>
-        </button>
-        <button id="tabBtnSimulator" onclick="switchView('simulator')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-slate-400 hover:text-slate-200">
-          <i data-lucide="sliders" class="w-4 h-4"></i>
-          <span>210 조합 시뮬레이터</span>
-        </button>
-        <button id="tabBtnTheory" onclick="switchView('theory')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-slate-400 hover:text-slate-200">
-          <i data-lucide="book-open" class="w-4 h-4"></i>
-          <span class="hidden sm:inline">문헌 및 해설</span>
-        </button>
+      <!-- Header Right: Desktop Nav Tabs + Mobile Quick Actions -->
+      <div class="flex items-center space-x-1.5 flex-shrink-0">
+        <!-- Desktop Nav Tabs (Hidden on mobile) -->
+        <div class="hidden md:flex items-center space-x-1 bg-gray-900/90 p-1 rounded-xl border border-gray-800">
+          <button id="tabBtnCalendar" onclick="switchView('calendar')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-teal-600 text-white shadow-sm">
+            <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+            <span>캘린더 뷰</span>
+          </button>
+          <button id="tabBtnSimulator" onclick="switchView('simulator')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-slate-200">
+            <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
+            <span>210 조합 시뮬레이터</span>
+          </button>
+          <button id="tabBtnTheory" onclick="switchView('theory')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-slate-200">
+            <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+            <span>문헌 및 해설</span>
+          </button>
+        </div>
+
+        <!-- Mobile View Toggle (Grid / List) -->
+        <div class="flex md:hidden items-center bg-gray-900 border border-gray-800 rounded-lg p-0.5">
+          <button id="btnMobileGrid" onclick="setMobileCalendarMode('grid')" class="px-2.5 py-1 text-[11px] font-bold rounded-md bg-teal-600 text-white transition flex items-center gap-1">
+            <i data-lucide="layout-grid" class="w-3 h-3"></i> 달력
+          </button>
+          <button id="btnMobileList" onclick="setMobileCalendarMode('list')" class="px-2.5 py-1 text-[11px] font-bold rounded-md text-slate-400 hover:text-white transition flex items-center gap-1">
+            <i data-lucide="list" class="w-3 h-3"></i> 목록
+          </button>
+        </div>
       </div>
     </div>
   </header>
 
   <!-- MAIN CONTAINER -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-6 lg:px-8 py-3 sm:py-6 space-y-3 sm:space-y-6">
 
     <!-- ==================== VIEW 1: CALENDAR VIEW ==================== -->
-    <div id="viewCalendar" class="space-y-6">
+    <div id="viewCalendar" class="space-y-3 sm:space-y-4">
       
-      <!-- Top Control Bar: Year/Month Switcher & Date Search -->
-      <div class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <!-- LIVE REAL-TIME DASHBOARD HERO WIDGET -->
+      <div id="liveRealtimeCard" class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-gray-900 via-gray-900/95 to-teal-950/40 border border-teal-800/40 p-3.5 sm:p-4 shadow-xl">
+        <div class="flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap">
+          <!-- Left: Live Clock, Real-Time Hijri Day, Verdict -->
+          <div class="space-y-1 min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-950/80 text-rose-300 border border-rose-800/80 uppercase tracking-wider">
+                <span class="w-1.5 h-1.5 rounded-full bg-rose-400 animate-ping"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-rose-500 -ml-3"></span>
+                LIVE 실시간
+              </span>
+              <span id="liveClockText" class="text-xs sm:text-sm font-extrabold text-white tracking-tight"></span>
+              <span id="liveHijriBadge" class="text-[11px] font-bold text-teal-300 font-arabic"></span>
+            </div>
+            <div id="liveTodayVerdict" class="text-xs sm:text-sm text-slate-200 font-medium leading-relaxed truncate">
+              <!-- Live Today Synthesis Text Injected Here -->
+            </div>
+          </div>
+
+          <!-- Right: Live Grade Chip & Quick Open Today Modal Button -->
+          <div class="flex items-center gap-2 flex-shrink-0 ml-auto sm:ml-0">
+            <div id="liveGradeBadge" class="px-2.5 sm:px-3 py-1 rounded-xl text-xs sm:text-sm font-black shadow-md">
+              <!-- Dynamic live grade -->
+            </div>
+            <button onclick="openTodayLiveModal()" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-[11px] sm:text-xs font-bold transition flex items-center gap-1 active:scale-95 shadow-md shadow-teal-900/40" title="오늘의 상세 길흉 보기">
+              <span>오늘 상세</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Sub-Alert Banner (If Qamar dar Aqrab or Holy Day is currently active) -->
+        <div id="liveSpecialAlertBanner" class="mt-2.5 pt-2 border-t border-gray-800/80 text-[11px] sm:text-xs flex items-center justify-between gap-2 flex-wrap hidden">
+          <!-- Dynamic injected alert info -->
+        </div>
+      </div>
+
+      <!-- Top Control Bar: Month Switcher & Filters -->
+      <div class="glass-panel rounded-2xl p-3 sm:p-4 space-y-3">
         
-        <!-- Year/Month Navigation -->
-        <div class="flex items-center space-x-3">
-          <div class="flex items-center space-x-1 bg-slate-800 rounded-xl p-1 border border-slate-700">
-            <button onclick="changeMonth(-1)" class="p-2 rounded-lg hover:bg-slate-700 text-slate-300 transition" title="이전 달">
-              <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        <!-- Month Navigation Row -->
+        <div class="flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
+          <div class="flex items-center space-x-1.5">
+            <!-- Prev/Today/Next Controls -->
+            <div class="flex items-center bg-gray-900/90 rounded-xl p-0.5 border border-gray-800">
+              <button onclick="changeMonth(-1)" class="p-1.5 sm:p-2 rounded-lg hover:bg-gray-800 text-slate-300 transition active:scale-95" title="이전 달" aria-label="이전 달">
+                <i data-lucide="chevron-left" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+              </button>
+              <button onclick="goToToday()" class="px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-bold rounded-md text-teal-300 hover:bg-teal-950/50 transition">
+                오늘
+              </button>
+              <button onclick="changeMonth(1)" class="p-1.5 sm:p-2 rounded-lg hover:bg-gray-800 text-slate-300 transition active:scale-95" title="다음 달" aria-label="다음 달">
+                <i data-lucide="chevron-right" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+              </button>
+            </div>
+
+            <!-- Gregorian & Hijri Title -->
+            <div class="flex items-baseline space-x-1.5 sm:space-x-2 pl-1">
+              <h2 id="currentYearMonth" class="text-lg sm:text-2xl font-black text-white tracking-tight">2026년 8월</h2>
+              <span id="currentHijriSummary" class="text-[11px] sm:text-xs font-semibold text-teal-400 font-arabic truncate max-w-[130px] sm:max-w-none"></span>
+            </div>
+          </div>
+
+          <!-- Sighting Adjustment Control (Compact) -->
+          <div class="flex items-center space-x-1 bg-gray-900/80 px-2 py-1 rounded-xl border border-gray-800 text-[10px] sm:text-xs ml-auto sm:ml-0">
+            <span class="text-slate-400 hidden xs:inline">달 관측:</span>
+            <button onclick="setHijriOffset(-1)" id="btnOffsetMinus" class="px-1.5 py-0.5 rounded text-slate-400 hover:text-white">-1일</button>
+            <button onclick="setHijriOffset(0)" id="btnOffsetZero" class="px-1.5 py-0.5 rounded bg-teal-600 text-white font-bold">기본</button>
+            <button onclick="setHijriOffset(1)" id="btnOffsetPlus" class="px-1.5 py-0.5 rounded text-slate-400 hover:text-white">+1일</button>
+          </div>
+        </div>
+
+        <!-- Activity Quick Filters (Horizontal Swipeable Pill List for Mobile) -->
+        <div class="pt-2 border-t border-gray-800/80">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 -mx-1 px-1 scroll-smooth">
+            <span class="text-[10px] font-bold text-slate-400 flex items-center gap-1 flex-shrink-0 mr-0.5">
+              <i data-lucide="filter" class="w-3 h-3 text-teal-400"></i> 추천:
+            </span>
+            <button onclick="setFilter('all')" data-filter="all" class="filter-btn active-filter-btn px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-medium bg-gray-900 border border-gray-800 text-slate-300 hover:border-gray-700 transition flex-shrink-0">
+              전체
             </button>
-            <button onclick="goToToday()" class="px-3 py-1 text-xs font-semibold rounded-lg bg-teal-600/20 text-teal-300 hover:bg-teal-600/30 transition">
-              오늘(Today)
+            <button onclick="setFilter('marriage')" data-filter="marriage" class="filter-btn px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-medium bg-gray-900 border border-gray-800 text-slate-300 hover:border-gray-700 transition flex-shrink-0">
+              💍 혼인/약혼
             </button>
-            <button onclick="changeMonth(1)" class="p-2 rounded-lg hover:bg-slate-700 text-slate-300 transition" title="다음 달">
-              <i data-lucide="chevron-right" class="w-5 h-5"></i>
+            <button onclick="setFilter('travel')" data-filter="travel" class="filter-btn px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-medium bg-gray-900 border border-gray-800 text-slate-300 hover:border-gray-700 transition flex-shrink-0">
+              ✈️ 여행/출장
             </button>
-          </div>
-
-          <div class="flex items-baseline space-x-2">
-            <h2 id="currentYearMonth" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">2026년 8월</h2>
-            <span id="currentHijriSummary" class="text-xs sm:text-sm font-medium text-teal-400 hidden sm:inline-block font-arabic"></span>
-          </div>
-
-          <!-- Sighting Adjustment Control -->
-          <div class="hidden xl:flex items-center space-x-1.5 bg-slate-800/80 px-2.5 py-1 rounded-xl border border-slate-700 text-xs">
-            <span class="text-slate-400">달 관측 보정:</span>
-            <button onclick="setHijriOffset(-1)" id="btnOffsetMinus" class="px-1.5 py-0.5 rounded hover:bg-slate-700 text-slate-300">-1일</button>
-            <button onclick="setHijriOffset(0)" id="btnOffsetZero" class="px-1.5 py-0.5 rounded bg-teal-600/30 text-teal-300 font-bold">기본 (0)</button>
-            <button onclick="setHijriOffset(1)" id="btnOffsetPlus" class="px-1.5 py-0.5 rounded hover:bg-slate-700 text-slate-300">+1일</button>
-          </div>
-        </div>
-
-        <!-- Activity Quick Filters -->
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <span class="text-xs font-semibold text-slate-400 mr-1 flex items-center gap-1">
-            <i data-lucide="filter" class="w-3.5 h-3.5"></i> 추천 필터:
-          </span>
-          <button onclick="setFilter('all')" data-filter="all" class="filter-btn active-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 hover:border-slate-600 transition">
-            전체 보기
-          </button>
-          <button onclick="setFilter('marriage')" data-filter="marriage" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 hover:border-slate-600 transition">
-            💍 혼인/약혼
-          </button>
-          <button onclick="setFilter('travel')" data-filter="travel" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 hover:border-slate-600 transition">
-            ✈️ 여행/출장
-          </button>
-          <button onclick="setFilter('business')" data-filter="business" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 hover:border-slate-600 transition">
-            💼 계약/매매
-          </button>
-          <button onclick="setFilter('building')" data-filter="building" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 hover:border-slate-600 transition">
-            🏠 이사/건축
-          </button>
-          <button onclick="setFilter('cupping')" data-filter="cupping" class="filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 hover:border-slate-600 transition">
-            🩺 사혈/부항
-          </button>
-        </div>
-      </div>
-
-      <!-- Quick Legend & Status Summary -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 text-xs">
-        <div class="bg-emerald-950/40 border border-emerald-800/60 rounded-xl p-2.5 flex items-center space-x-2">
-          <span class="w-3 h-3 rounded-full bg-emerald-500 shadow-sm shadow-emerald-500/50"></span>
-          <div>
-            <div class="font-bold text-emerald-300">대길 (Very Auspicious)</div>
-            <div class="text-[10px] text-slate-400">모든 일에 최상</div>
-          </div>
-        </div>
-        <div class="bg-blue-950/40 border border-blue-800/60 rounded-xl p-2.5 flex items-center space-x-2">
-          <span class="w-3 h-3 rounded-full bg-blue-500"></span>
-          <div>
-            <div class="font-bold text-blue-300">길 (Auspicious)</div>
-            <div class="text-[10px] text-slate-400">순탄하고 유익함</div>
-          </div>
-        </div>
-        <div class="bg-slate-800/40 border border-slate-700 rounded-xl p-2.5 flex items-center space-x-2">
-          <span class="w-3 h-3 rounded-full bg-slate-400"></span>
-          <div>
-            <div class="font-bold text-slate-300">평 (Neutral)</div>
-            <div class="text-[10px] text-slate-400">평이한 일상</div>
-          </div>
-        </div>
-        <div class="bg-amber-950/40 border border-amber-800/60 rounded-xl p-2.5 flex items-center space-x-2">
-          <span class="w-3 h-3 rounded-full bg-amber-500"></span>
-          <div>
-            <div class="font-bold text-amber-300">조건/주의 (Caution)</div>
-            <div class="text-[10px] text-slate-400">활동별 길흉 갈림</div>
-          </div>
-        </div>
-        <div class="bg-rose-950/40 border border-rose-800/60 rounded-xl p-2.5 flex items-center space-x-2">
-          <span class="w-3 h-3 rounded-full bg-rose-500"></span>
-          <div>
-            <div class="font-bold text-rose-300">흉 (Inauspicious)</div>
-            <div class="text-[10px] text-slate-400">주요 일정 자제</div>
-          </div>
-        </div>
-        <div class="bg-red-950/70 border border-red-700 rounded-xl p-2.5 flex items-center space-x-2">
-          <span class="w-3 h-3 rounded-full bg-red-600 animate-pulse"></span>
-          <div>
-            <div class="font-bold text-red-400">대흉 (Severely Nahas)</div>
-            <div class="text-[10px] text-slate-400">기도·은둔·자선</div>
-          </div>
-        </div>
-        <div class="bg-purple-950/40 border border-purple-800/60 rounded-xl p-2.5 flex items-center space-x-2">
-          <span class="w-3 h-3 rounded-full bg-purple-500"></span>
-          <div>
-            <div class="font-bold text-purple-300">추모일 (Mourning)</div>
-            <div class="text-[10px] text-slate-400">아슈라 등 경사 금기</div>
+            <button onclick="setFilter('business')" data-filter="business" class="filter-btn px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-medium bg-gray-900 border border-gray-800 text-slate-300 hover:border-gray-700 transition flex-shrink-0">
+              💼 계약/매매
+            </button>
+            <button onclick="setFilter('building')" data-filter="building" class="filter-btn px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-medium bg-gray-900 border border-gray-800 text-slate-300 hover:border-gray-700 transition flex-shrink-0">
+              🏠 이사/건축
+            </button>
+            <button onclick="setFilter('cupping')" data-filter="cupping" class="filter-btn px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-medium bg-gray-900 border border-gray-800 text-slate-300 hover:border-gray-700 transition flex-shrink-0">
+              🩺 사혈/부항
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- CALENDAR GRID -->
-      <div class="glass-panel rounded-2xl overflow-hidden shadow-2xl">
+      <!-- Quick Legend Bar (Compact & Horizontal on Mobile) -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 px-1 text-[10px] sm:text-xs">
+        <div class="inline-flex items-center gap-1 bg-emerald-950/40 border border-emerald-800/50 px-2 py-0.5 rounded-full flex-shrink-0">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span class="font-bold text-emerald-300">대길</span>
+        </div>
+        <div class="inline-flex items-center gap-1 bg-blue-950/40 border border-blue-800/50 px-2 py-0.5 rounded-full flex-shrink-0">
+          <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+          <span class="font-bold text-blue-300">길</span>
+        </div>
+        <div class="inline-flex items-center gap-1 bg-gray-800/60 border border-gray-700/60 px-2 py-0.5 rounded-full flex-shrink-0">
+          <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span class="font-bold text-slate-300">평</span>
+        </div>
+        <div class="inline-flex items-center gap-1 bg-amber-950/40 border border-amber-800/50 px-2 py-0.5 rounded-full flex-shrink-0">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span class="font-bold text-amber-300">주의</span>
+        </div>
+        <div class="inline-flex items-center gap-1 bg-rose-950/40 border border-rose-800/50 px-2 py-0.5 rounded-full flex-shrink-0">
+          <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+          <span class="font-bold text-rose-300">흉</span>
+        </div>
+        <div class="inline-flex items-center gap-1 bg-red-950/60 border border-red-700/60 px-2 py-0.5 rounded-full flex-shrink-0">
+          <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+          <span class="font-bold text-red-300">대흉</span>
+        </div>
+        <div class="inline-flex items-center gap-1 bg-purple-950/40 border border-purple-800/50 px-2 py-0.5 rounded-full flex-shrink-0">
+          <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+          <span class="font-bold text-purple-300">추모일</span>
+        </div>
+        <div class="inline-flex items-center gap-1 bg-emerald-950/60 border border-emerald-700/60 px-2 py-0.5 rounded-full flex-shrink-0">
+          <span>🌟</span>
+          <span class="font-bold text-emerald-300">축일/탄신</span>
+        </div>
+        <div class="inline-flex items-center gap-1 bg-amber-950/60 border border-amber-600/60 px-2 py-0.5 rounded-full flex-shrink-0">
+          <span>🦂</span>
+          <span class="font-bold text-amber-300">전갈자리 달(JST)</span>
+        </div>
+      </div>
+
+      <!-- CALENDAR MONTH GRID VIEW -->
+      <div id="calendarGridContainer" class="glass-panel rounded-2xl overflow-hidden shadow-2xl">
         <!-- Weekday Headers -->
-        <div class="grid grid-cols-7 bg-slate-900/90 border-b border-slate-800 text-center py-3 text-xs sm:text-sm font-bold">
-          <div class="text-rose-400">일 (Sun)<span class="block text-[10px] font-normal text-slate-500">건축·식목</span></div>
-          <div class="text-slate-300">월 (Mon)<span class="block text-[10px] font-normal text-slate-500">탐색·지식</span></div>
-          <div class="text-slate-300">화 (Tue)<span class="block text-[10px] font-normal text-slate-500">난제해결·사혈</span></div>
-          <div class="text-amber-400">수 (Wed)<span class="block text-[10px] font-normal text-slate-500">정체·금식기도</span></div>
-          <div class="text-slate-300">목 (Thu)<span class="block text-[10px] font-normal text-slate-500">청원·알현·사혈</span></div>
-          <div class="text-teal-400">금 (Fri)<span class="block text-[10px] font-normal text-slate-500">혼인·축복</span></div>
-          <div class="text-sky-400">토 (Sat)<span class="block text-[10px] font-normal text-slate-500">여행무사귀환</span></div>
+        <div class="grid grid-cols-7 bg-gray-900/95 border-b border-gray-800 text-center py-2 sm:py-2.5 text-[11px] sm:text-xs font-bold select-none">
+          <div class="text-rose-400">일<span class="hidden sm:inline"> (Sun)</span></div>
+          <div class="text-slate-300">월<span class="hidden sm:inline"> (Mon)</span></div>
+          <div class="text-slate-300">화<span class="hidden sm:inline"> (Tue)</span></div>
+          <div class="text-amber-400">수<span class="hidden sm:inline"> (Wed)</span></div>
+          <div class="text-slate-300">목<span class="hidden sm:inline"> (Thu)</span></div>
+          <div class="text-teal-400">금<span class="hidden sm:inline"> (Fri)</span></div>
+          <div class="text-sky-400">토<span class="hidden sm:inline"> (Sat)</span></div>
         </div>
 
         <!-- Days Grid -->
-        <div id="calendarGrid" class="grid grid-cols-7 auto-rows-fr gap-[1px] bg-slate-800/50 p-[1px]">
+        <div id="calendarGrid" class="grid grid-cols-7 auto-rows-fr gap-[1px] bg-gray-800/60 p-[1px]">
           <!-- Dynamic Days Injected via JS -->
+        </div>
+      </div>
+
+      <!-- MOBILE AGENDA / LIST VIEW (Alternative view for smooth vertical scrolling on iPhone) -->
+      <div id="calendarListContainer" class="hidden space-y-2">
+        <div id="calendarList" class="space-y-2">
+          <!-- Dynamic List items Injected via JS -->
         </div>
       </div>
 
     </div>
 
     <!-- ==================== VIEW 2: 210 COMBINATIONS SIMULATOR ==================== -->
-    <div id="viewSimulator" class="hidden space-y-6">
-      <div class="glass-panel rounded-2xl p-6">
+    <div id="viewSimulator" class="hidden space-y-4 sm:space-y-6">
+      <div class="glass-panel rounded-2xl p-4 sm:p-6">
         <div class="max-w-3xl">
-          <h2 class="text-xl font-bold text-white flex items-center gap-2">
-            <i data-lucide="cpu" class="w-6 h-6 text-teal-400"></i>
-            7개 요일 × 30개 음력일자 = 210 전수 조합 시뮬레이터
+          <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+            <i data-lucide="cpu" class="w-5 h-5 text-teal-400"></i>
+            7개 요일 × 30개 음력일자 전수 시뮬레이터
           </h2>
-          <p class="text-sm text-slate-400 mt-1">
-            원하는 요일(7종)과 음력 일자(30종), 그리고 이슬람 해당 월을 자유롭게 선택하여 고전 문헌에 따른 <strong>복합 합성 가중치 판정 결과</strong>를 실시간으로 시뮬레이션합니다.
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            요일(7종)과 음력 일자(30종), 그리고 이슬람 월을 선택하여 고전 문헌에 따른 <strong>합성 가중치 판정</strong>을 실시간 확인합니다.
           </p>
         </div>
 
         <!-- Selector Controls -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-4 sm:mt-6">
           <div>
-            <label class="block text-xs font-semibold text-slate-400 mb-1.5">1. 요일 선택 (Factor A - 7종)</label>
-            <select id="simWeekday" onchange="runSimulation()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-teal-500">
+            <label class="block text-[11px] sm:text-xs font-semibold text-slate-400 mb-1">1. 요일 선택 (Factor A)</label>
+            <select id="simWeekday" onchange="runSimulation()" class="w-full bg-gray-900 border border-gray-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-teal-500">
               <option value="0">일요일 (Al-Ahad - 주택건축·식목 길일)</option>
               <option value="1">월요일 (Al-Isnayn - 여행·지식추구 / 혼인 비추천)</option>
               <option value="2">화요일 (As-Salasa - 다윗의 쇠 / 사혈 길일)</option>
-              <option value="3" selected>수요일 (Al-Arbi'a - 지속적 주의·금식기도 권장)</option>
+              <option value="3" selected>수요일 (Al-Arbi'a - 주의·금식기도 권장)</option>
               <option value="4">목요일 (Al-Khamis - 청원·관공서·사혈 길일)</option>
               <option value="5">금요일 (Al-Jummah - 청혼·혼인·축복의 날)</option>
               <option value="6">토요일 (As-Sabt - 여행 출발 최상/무사귀환)</option>
@@ -272,89 +380,89 @@
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-400 mb-1.5">2. 음력 일자 선택 (Factor B - 30종)</label>
-            <select id="simLunarDay" onchange="runSimulation()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-teal-500">
+            <label class="block text-[11px] sm:text-xs font-semibold text-slate-400 mb-1">2. 음력 일자 선택 (Factor B)</label>
+            <select id="simLunarDay" onchange="runSimulation()" class="w-full bg-gray-900 border border-gray-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-teal-500">
               <!-- 1 to 30 populated in JS -->
             </select>
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-400 mb-1.5">3. 이슬람 월 선택 (Factor C - 12종)</label>
-            <select id="simMonth" onchange="runSimulation()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-teal-500">
-              <option value="1">1. 무하람 (Muharram - 10일 아슈라 / 25일 대흉)</option>
-              <option value="2" selected>2. 사파르 (Safar - 10일 대흉)</option>
-              <option value="3">3. 라비 알-아우왈 (Rabi I - 4일 대흉)</option>
-              <option value="4">4. 라비 알-사니 (Rabi II - 28일 대흉)</option>
-              <option value="5">5. 주마다 알-아우왈 (Jumada I - 28일 대흉)</option>
-              <option value="6">6. 주마다 알-사니 (Jumada II - 12일 대흉)</option>
-              <option value="7">7. 라잡 (Rajab - 12일 대흉)</option>
-              <option value="8">8. 샤으반 (Sha'ban - 16일 대흉)</option>
-              <option value="9">9. 라마단 (Ramadan - 24일 대흉 / 27일 카드르)</option>
-              <option value="10">10. 샤우왈 (Shawwal - 2일 대흉)</option>
-              <option value="11">11. 둘 까아다 (Dhu al-Qi'dah - 28일 대흉)</option>
-              <option value="12">12. 둘 힞자 (Dhu al-Hijjah - 8일 대흉)</option>
+            <label class="block text-[11px] sm:text-xs font-semibold text-slate-400 mb-1">3. 이슬람 월 선택 (Factor C)</label>
+            <select id="simMonth" onchange="runSimulation()" class="w-full bg-gray-900 border border-gray-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-teal-500">
+              <option value="1">1. 무하람 (10일 아슈라 / 25일 대흉)</option>
+              <option value="2" selected>2. 사파르 (10일 대흉)</option>
+              <option value="3">3. 라비 알-아우왈 (4일 대흉 / 17일 탄신)</option>
+              <option value="4">4. 라비 알-사니 (28일 대흉)</option>
+              <option value="5">5. 주마다 알-아우왈 (28일 대흉)</option>
+              <option value="6">6. 주마다 알-사니 (12일 대흉)</option>
+              <option value="7">7. 라잡 (12일 대흉 / 27일 미으라즈)</option>
+              <option value="8">8. 샤으반 (16일 대흉 / 15일 축일)</option>
+              <option value="9">9. 라마단 (24일 대흉 / 27일 카드르)</option>
+              <option value="10">10. 샤우왈 (2일 대흉 / 1일 이드)</option>
+              <option value="11">11. 둘 까아다 (28일 대흉)</option>
+              <option value="12">12. 둘 힞자 (8일 대흉 / 10일 이드)</option>
             </select>
           </div>
         </div>
 
         <!-- Simulation Result Card -->
-        <div id="simulationResult" class="mt-6 p-6 rounded-2xl bg-slate-900/90 border border-slate-800">
+        <div id="simulationResult" class="mt-5 p-4 sm:p-6 rounded-2xl bg-gray-900/90 border border-gray-800">
           <!-- Dynamic Content -->
         </div>
       </div>
     </div>
 
     <!-- ==================== VIEW 3: THEORY & LITERATURE ==================== -->
-    <div id="viewTheory" class="hidden space-y-6">
-      <div class="glass-panel rounded-2xl p-6 space-y-6">
+    <div id="viewTheory" class="hidden space-y-4 sm:space-y-6">
+      <div class="glass-panel rounded-2xl p-4 sm:p-6 space-y-4 sm:space-y-6">
         <div>
-          <h2 class="text-2xl font-bold text-white flex items-center gap-2">
-            <i data-lucide="book-marked" class="w-6 h-6 text-teal-400"></i>
-            문헌적 근거 및 이슬람 길흉학(علم السعد والنحس) 체계
+          <h2 class="text-lg sm:text-2xl font-bold text-white flex items-center gap-2">
+            <i data-lucide="book-marked" class="w-5 h-5 text-teal-400"></i>
+            문헌적 근거 및 이슬람 길흉학(علم السعد والنحس)
           </h2>
-          <p class="text-sm text-slate-400 mt-1">
-            본 캘린더 엔진은 18세기 시아파의 대학자 <strong>셰이크 유수프 알-바흐라니</strong>의 《알-카슈쿨(Al-Kashkul)》 제1권 및 알-마즐리시의 《비하르 알-안와르(Bihar al-Anwar)》 55·56·94권에 수록된 정통 하디스에 기초합니다.
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            본 캘린더 엔진은 18세기 시아파의 대학자 <strong>셰이크 유수프 알-바흐라니</strong>의 《알-카슈쿨(Al-Kashkul)》 제1권 및 알-마즐리시의 《비하르 알-안와르》 전승에 기초합니다.
           </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="bg-slate-900/60 p-5 rounded-xl border border-slate-800 space-y-3">
-            <h3 class="font-bold text-teal-300 flex items-center gap-2">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-6">
+          <div class="bg-gray-900/70 p-4 sm:p-5 rounded-xl border border-gray-800 space-y-2 sm:space-y-3">
+            <h3 class="font-bold text-teal-300 text-xs sm:text-sm flex items-center gap-2">
               <i data-lucide="check-circle-2" class="w-4 h-4"></i>
               3단계 길흉 판정 메커니즘
             </h3>
-            <ul class="text-xs sm:text-sm text-slate-300 space-y-2 list-disc list-inside">
-              <li><strong>1단계 (음력 일자):</strong> 아담, 노아, 모세, 요셉 등 성서적 역사 사건에 따른 30일 주기 기본 기운.</li>
-              <li><strong>2단계 (요일 기운):</strong> 토(여행무사귀환), 일(건축/식목), 화/목(사혈/치료), 금(혼인), 수(정체/자중).</li>
-              <li><strong>3단계 (월별 12대 흉일):</strong> 제11대 이맘 하산 알-아스카리(Hassan al-Askari) 전승에 명시된 각 월별 1개 특정 대흉일.</li>
+            <ul class="text-[11px] sm:text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+              <li><strong>1단계 (음력 일자):</strong> 30일 주기 기본 기운 (성서적 역사 기원).</li>
+              <li><strong>2단계 (요일 기운):</strong> 토(여행안전), 일(건축), 화/목(사혈), 금(혼인), 수(자중).</li>
+              <li><strong>3단계 (12대 흉일):</strong> 이맘 하산 알-아스카리 전승 월별 1개 특정 대흉일.</li>
             </ul>
           </div>
 
-          <div class="bg-slate-900/60 p-5 rounded-xl border border-slate-800 space-y-3">
-            <h3 class="font-bold text-amber-300 flex items-center gap-2">
+          <div class="bg-gray-900/70 p-4 sm:p-5 rounded-xl border border-gray-800 space-y-2 sm:space-y-3">
+            <h3 class="font-bold text-amber-300 text-xs sm:text-sm flex items-center gap-2">
               <i data-lucide="shield-alert" class="w-4 h-4"></i>
               흉운(Nahas)의 완화 및 액막이 수칙 (Remedy)
             </h3>
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              이슬람 전승에서는 흉일이라 하여 숙명론에 얽매이는 것을 경계합니다. 부득이하게 흉일에 일정(여행, 수술 등)을 진행해야 할 경우 <strong>3대 처방</strong>을 권장합니다:
+            <p class="text-[11px] sm:text-xs text-slate-300 leading-relaxed">
+              이슬람 전승에서는 흉일이라 하여 숙명론에 얽매이지 않고 <strong>3대 처방</strong>으로 극복할 것을 권장합니다:
             </p>
-            <ol class="text-xs sm:text-sm text-slate-300 space-y-1 list-decimal list-inside">
-              <li><strong>사다까(Sadaqah, 자선):</strong> 아침과 저녁에 베푸는 자선은 그날의 모든 흉운을 소멸시킵니다.</li>
-              <li><strong>아야트 알-쿠르시(꾸란 2:255):</strong> 출발 전 낭독 시 천사의 가호가 함께함.</li>
-              <li><strong>금식 및 두아(Dua):</strong> 수요일 및 대흉일에는 내면의 정화와 기도로 복을 구함.</li>
+            <ol class="text-[11px] sm:text-xs text-slate-300 space-y-1 list-decimal list-inside">
+              <li><strong>사다까(Sadaqah, 자선):</strong> 아침/저녁 자선은 흉운을 즉각 소멸시킵니다.</li>
+              <li><strong>아야트 알-쿠르시(2:255):</strong> 출발 전 낭독 시 천사의 가호.</li>
+              <li><strong>금식 및 두아(Dua):</strong> 경건한 기도로 복을 구함.</li>
             </ol>
           </div>
         </div>
 
-        <div class="bg-slate-900/80 p-5 rounded-xl border border-slate-800">
-          <h3 class="font-bold text-white mb-2 flex items-center gap-2">
+        <div class="bg-gray-900/80 p-4 sm:p-5 rounded-xl border border-gray-800">
+          <h3 class="font-bold text-white text-xs sm:text-sm mb-2 flex items-center gap-2">
             <i data-lucide="scroll" class="w-4 h-4 text-emerald-400"></i>
             《알-카슈쿨》 제1권 수록 핵심 원문 번역 발췌
           </h3>
-          <blockquote class="text-xs sm:text-sm text-slate-300 italic bg-slate-950 p-4 rounded-lg border-l-4 border-teal-500 space-y-2">
-            <p class="font-arabic text-right text-base text-teal-200">"إن للقلوب إقبالاً وإدباراً... فابتغوا لها طرائف الحكمة"</p>
-            <p>“마음에는 나아갈 때(활력)와 물러설 때(피로)가 있나니, 피로할 때는 지혜롭고 아름다운 이야기와 지식으로 영혼을 환기하라.” (알-카슈쿨 서문 중)</p>
-            <p>“아침에 일어나 자선(사다까)을 베풀면 하나님께서 그날의 흉함을 거두어가실 것이요, 저녁에 자선을 베풀면 그 밤의 흉함을 물리쳐 주실 것이다.” (하디스 전승)</p>
+          <blockquote class="text-[11px] sm:text-xs text-slate-300 italic bg-gray-950 p-3 sm:p-4 rounded-lg border-l-4 border-teal-500 space-y-2">
+            <p class="font-arabic text-right text-sm sm:text-base text-teal-200">"إن للقلوب إقبالاً وإدباراً... فابتغوا لها طرائف الحكمة"</p>
+            <p>“마음에는 나아갈 때와 물러설 때가 있나니, 피로할 때는 지혜롭고 아름다운 이야기와 지식으로 영혼을 환기하라.” (알-카슈쿨 서문)</p>
+            <p>“아침에 자선을 베풀면 그날의 흉함이 사라지고, 저녁에 베풀면 그 밤의 흉함이 물러가리라.” (하디스 전승)</p>
           </blockquote>
         </div>
       </div>
@@ -362,41 +470,48 @@
 
   </main>
 
-  <!-- ==================== DAILY DETAIL MODAL ==================== -->
-  <div id="dayDetailModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+  <!-- ==================== DAILY DETAIL MODAL / iOS BOTTOM SHEET ==================== -->
+  <div id="dayDetailModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="handleBackdropClick(event)">
+    
+    <!-- Modal Dialog Sheet -->
+    <div id="modalDialogBox" class="bg-gray-900 border-t sm:border border-gray-700/80 rounded-t-[28px] sm:rounded-3xl max-w-2xl w-full max-h-[90vh] sm:max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-slide-up sm:animate-in sm:zoom-in-95">
       
+      <!-- Mobile Drag Handle Bar -->
+      <div class="sm:hidden pt-3 pb-1 flex justify-center cursor-pointer" onclick="closeModal()">
+        <div class="w-10 h-1 rounded-full bg-gray-600"></div>
+      </div>
+
       <!-- Modal Header -->
-      <div id="modalHeaderBg" class="p-6 border-b border-slate-800 flex items-start justify-between bg-gradient-to-r from-slate-900 to-slate-800">
+      <div id="modalHeaderBg" class="px-4 sm:px-6 py-3.5 sm:py-5 border-b border-gray-800 flex items-start justify-between bg-gradient-to-r from-gray-900 to-gray-800/90">
         <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <span id="modalGradeBadge" class="px-2.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide"></span>
-            <span id="modalNahasAlert" class="px-2.5 py-1 rounded-full text-xs font-bold bg-red-950 text-red-300 border border-red-800 hidden">⚠️ 월별 지정 대흉일</span>
-            <span id="modalWeekdayBadge" class="text-xs text-slate-300"></span>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="modalGradeBadge" class="px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-black uppercase tracking-wide"></span>
+            <span id="modalNahasAlert" class="px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-red-950 text-red-300 border border-red-800 hidden">⚠️ 월별 대흉일</span>
+            <span id="modalWeekdayBadge" class="text-[11px] sm:text-xs text-slate-300"></span>
           </div>
-          <h3 id="modalGregorianDate" class="text-2xl font-black text-white mt-1">2026년 8월 19일 수요일</h3>
-          <p id="modalHijriDate" class="text-sm font-semibold text-teal-300 font-arabic mt-0.5"></p>
+          <h3 id="modalGregorianDate" class="text-lg sm:text-2xl font-black text-white mt-1">2026년 8월 19일 수요일</h3>
+          <p id="modalHijriDate" class="text-xs sm:text-sm font-semibold text-teal-300 font-arabic mt-0.5"></p>
         </div>
-        <button onclick="closeModal()" class="p-2 rounded-full hover:bg-slate-800 text-slate-400 hover:text-white transition">
+        <button onclick="closeModal()" class="p-1.5 sm:p-2 rounded-full hover:bg-gray-800 text-slate-400 hover:text-white transition" aria-label="닫기">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <!-- Modal Body (Scrollable) -->
-      <div class="p-6 overflow-y-auto space-y-5 text-sm">
+      <!-- Modal Body (Scrollable with iOS Momentum Scroll) -->
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-3.5 sm:space-y-5 text-xs sm:text-sm no-scrollbar pb-8 sm:pb-6">
         
         <!-- Summary Banner -->
-        <div id="modalSummaryBox" class="p-4 rounded-2xl border bg-slate-950/60 space-y-1.5">
-          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-            <i data-lucide="sparkles" class="w-4 h-4 text-teal-400"></i> 복합 길흉 종합 평결 (Synthesis Verdict)
+        <div id="modalSummaryBox" class="p-3 sm:p-4 rounded-2xl border bg-gray-950/70 space-y-1">
+          <div class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-teal-400"></i> 복합 길흉 종합 평결
           </div>
-          <div id="modalVerdictText" class="text-slate-100 font-medium leading-relaxed"></div>
+          <div id="modalVerdictText" class="text-slate-100 font-medium leading-relaxed text-xs sm:text-sm"></div>
         </div>
 
         <!-- 6 Activities Breakdown -->
         <div>
-          <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-            <i data-lucide="check-square" class="w-4 h-4 text-blue-400"></i> 6대 주요 활동별 적합도
+          <h4 class="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <i data-lucide="check-square" class="w-3.5 h-3.5 text-blue-400"></i> 6대 주요 활동별 적합도
           </h4>
           <div id="modalActivitiesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
             <!-- Injected dynamically -->
@@ -404,55 +519,55 @@
         </div>
 
         <!-- Biblical & Prophet History -->
-        <div class="bg-slate-950/40 p-4 rounded-2xl border border-slate-800/80 space-y-1.5">
-          <div class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
-            <i data-lucide="history" class="w-4 h-4"></i> 성스러운 역사적 유래 (Historical Origin)
+        <div class="bg-gray-950/40 p-3 sm:p-4 rounded-2xl border border-gray-800 space-y-1">
+          <div class="text-[11px] sm:text-xs font-bold text-amber-400 flex items-center gap-1.5">
+            <i data-lucide="history" class="w-3.5 h-3.5"></i> 역사적 유래 (Historical Origin)
           </div>
-          <p id="modalHistoryText" class="text-slate-300 text-xs sm:text-sm leading-relaxed"></p>
+          <p id="modalHistoryText" class="text-slate-300 text-[11px] sm:text-xs leading-relaxed"></p>
         </div>
 
         <!-- Dos & Don'ts Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="bg-emerald-950/20 border border-emerald-800/40 rounded-2xl p-4 space-y-2">
-            <div class="font-bold text-emerald-300 text-xs flex items-center gap-1.5">
-              <i data-lucide="thumbs-up" class="w-4 h-4"></i> 적극 권장 사항 (Do)
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+          <div class="bg-emerald-950/20 border border-emerald-800/40 rounded-2xl p-3 sm:p-4 space-y-1.5">
+            <div class="font-bold text-emerald-300 text-[11px] sm:text-xs flex items-center gap-1.5">
+              <i data-lucide="thumbs-up" class="w-3.5 h-3.5"></i> 적극 권장 사항 (Do)
             </div>
-            <ul id="modalDoList" class="text-xs text-slate-300 space-y-1 list-disc list-inside"></ul>
+            <ul id="modalDoList" class="text-[11px] sm:text-xs text-slate-300 space-y-1 list-disc list-inside"></ul>
           </div>
-          <div class="bg-rose-950/20 border border-rose-800/40 rounded-2xl p-4 space-y-2">
-            <div class="font-bold text-rose-300 text-xs flex items-center gap-1.5">
-              <i data-lucide="ban" class="w-4 h-4"></i> 금기 및 주의 사항 (Don't)
+          <div class="bg-rose-950/20 border border-rose-800/40 rounded-2xl p-3 sm:p-4 space-y-1.5">
+            <div class="font-bold text-rose-300 text-[11px] sm:text-xs flex items-center gap-1.5">
+              <i data-lucide="ban" class="w-3.5 h-3.5"></i> 금기 및 주의 사항 (Don't)
             </div>
-            <ul id="modalDontList" class="text-xs text-slate-300 space-y-1 list-disc list-inside"></ul>
+            <ul id="modalDontList" class="text-[11px] sm:text-xs text-slate-300 space-y-1 list-disc list-inside"></ul>
           </div>
         </div>
 
         <!-- Remedy & Dua Section -->
-        <div class="bg-gradient-to-br from-teal-950/30 to-slate-950 p-4 rounded-2xl border border-teal-800/40 space-y-3">
-          <div class="flex items-center justify-between">
-            <div class="font-bold text-teal-300 text-xs flex items-center gap-1.5">
-              <i data-lucide="heart-handshake" class="w-4 h-4"></i> 액막이 자선 및 추천 기도 (Dua & Remedy)
+        <div class="bg-gradient-to-br from-teal-950/30 to-gray-950 p-3 sm:p-4 rounded-2xl border border-teal-800/40 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-bold text-teal-300 text-[11px] sm:text-xs flex items-center gap-1.5">
+              <i data-lucide="heart-handshake" class="w-3.5 h-3.5"></i> 액막이 자선 및 추천 기도 (Dua)
             </div>
-            <button id="sadaqahCheckBtn" onclick="toggleSadaqah()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-600/20 text-teal-300 border border-teal-700 hover:bg-teal-600/30 transition flex items-center gap-1">
-              <i data-lucide="check" class="w-3.5 h-3.5"></i> 오늘 자선(사다까) 완료
+            <button id="sadaqahCheckBtn" onclick="toggleSadaqah()" class="px-2 py-1 rounded-lg text-[10px] sm:text-xs font-semibold bg-teal-600/20 text-teal-300 border border-teal-700 hover:bg-teal-600/30 transition flex items-center gap-1">
+              <i data-lucide="check" class="w-3 h-3"></i> 자선(사다까) 완료
             </button>
           </div>
-          <div id="modalDuaBox" class="text-xs text-slate-300 space-y-2 bg-slate-900/80 p-3 rounded-xl border border-slate-800 font-arabic text-sm">
+          <div id="modalDuaBox" class="text-[11px] sm:text-xs text-slate-300 space-y-1.5 bg-gray-900/90 p-3 rounded-xl border border-gray-800 font-arabic text-sm">
             <!-- Dynamic Dua text -->
           </div>
         </div>
 
         <!-- Reference Citation -->
-        <div class="text-[11px] text-slate-500 flex items-center justify-between border-t border-slate-800 pt-3">
-          <span id="modalReferenceText">문헌 출처: 《알-카슈쿨》 제1권 / 《비하르 알-안와르》</span>
-          <span class="text-slate-600">ID: 7x30 Engine v2.0</span>
+        <div class="text-[10px] text-slate-500 flex items-center justify-between border-t border-gray-800 pt-2.5">
+          <span id="modalReferenceText">출처: 《알-카슈쿨》 제1권 / 《비하르 알-안와르》</span>
+          <span class="text-slate-600">v2.0 Mobile</span>
         </div>
 
       </div>
 
       <!-- Modal Footer -->
-      <div class="p-4 border-t border-slate-800 bg-slate-950 flex items-center justify-end">
-        <button onclick="closeModal()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition">
+      <div class="p-3 sm:p-4 border-t border-gray-800 bg-gray-950 flex items-center justify-end">
+        <button onclick="closeModal()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 active:scale-95 text-white text-xs font-bold transition">
           닫기 (Close)
         </button>
       </div>
@@ -460,11 +575,23 @@
     </div>
   </div>
 
-  <!-- FOOTER -->
-  <footer class="border-t border-slate-900 bg-slate-950 py-6 text-center text-xs text-slate-500">
-    <p>2026–2027 이슬람 전통 길흉 판정 캘린더 • 셰이크 유수프 알-바흐라니 《알-카슈쿨》 제1권 기반 전수 알고리즘</p>
-  </footer>
-
+  <!-- ==================== iOS BOTTOM NAVIGATION BAR (Mobile Only) ==================== -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-gray-950/95 backdrop-blur-2xl border-t border-gray-800/80 px-4 pt-2 pb-[max(env(safe-area-inset-bottom),10px)]">
+    <div class="max-w-md mx-auto grid grid-cols-3 gap-1">
+      <button id="navBtnCalendar" onclick="switchView('calendar')" class="flex flex-col items-center justify-center py-1 text-teal-400 transition">
+        <i data-lucide="calendar" class="w-5 h-5"></i>
+        <span class="text-[10px] font-bold mt-1">캘린더</span>
+      </button>
+      <button id="navBtnSimulator" onclick="switchView('simulator')" class="flex flex-col items-center justify-center py-1 text-slate-400 hover:text-slate-200 transition">
+        <i data-lucide="sliders" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium mt-1">시뮬레이터</span>
+      </button>
+      <button id="navBtnTheory" onclick="switchView('theory')" class="flex flex-col items-center justify-center py-1 text-slate-400 hover:text-slate-200 transition">
+        <i data-lucide="book-open" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium mt-1">문헌/해설</span>
+      </button>
+    </div>
+  </nav>
   <!-- ==================== CALENDAR & 210 ENGINE LOGIC JAVASCRIPT ==================== -->
   <script>
     /* =========================================================================
@@ -787,28 +914,166 @@
     };
 
     /* =========================================================================
-       3. CORE DATA: 12-MONTH SPECIFIC NAHAS (Imam al-Askari Hadith) & HOLY DAYS
+       3. CORE DATA: SHI'A HOLY DAYS, COMMEMORATIONS & 12-MONTH NAHAS (HubeAli Calendar)
        ========================================================================= */
     const HIJRI_MONTH_NAMES = [
       "", "무하람 (Muharram)", "사파르 (Safar)", "라비 알-아우왈 (Rabi' I)", "라비 알-사니 (Rabi' II)",
       "주마다 알-아우왈 (Jumada I)", "주마다 알-사니 (Jumada II)", "라잡 (Rajab)", "샤으반 (Sha'ban)",
-      "라마단 (Ramadan)", "샤우왈 (Shawwal)", "둘 까아다 (Dhu al-Qi'dah)", "둘 힞자 (Dhu al-Hijjah)"
+      "라마단 (Ramadan)", "샤우왈 (Shawwal)", "둘 까아다 (Zeeqad)", "둘 힞자 (Zilhajj)"
     ];
 
     const MONTHLY_SPECIAL_DAYS = {
-      1: { 10: { type: "mourning", name: "아슈라 (Ashura) - 이맘 후세인 순교일. 모든 경사/축하 절대 금기" }, 25: { type: "severe_nahas", name: "12대 흉일 (무하람 25일)" } },
-      2: { 10: { type: "severe_nahas", name: "12대 흉일 (사파르 10일)" } },
-      3: { 4: { type: "severe_nahas", name: "12대 흉일 (라비 I 4일)" }, 17: { type: "holy", name: "예언자 무함마드 탄신 축일" } },
-      4: { 28: { type: "severe_nahas", name: "12대 흉일 (라비 II 28일)" } },
-      5: { 28: { type: "severe_nahas", name: "12대 흉일 (주마다 I 28일)" } },
-      6: { 12: { type: "severe_nahas", name: "12대 흉일 (주마다 II 12일)" }, 20: { type: "holy", name: "파티마 알-자흐라 탄신일" } },
-      7: { 12: { type: "severe_nahas", name: "12대 흉일 (라잡 12일)" }, 13: { type: "holy", name: "이맘 알리 탄신일" }, 27: { type: "holy", name: "미으라즈 (승천일)" } },
-      8: { 15: { type: "holy", name: "이맘 알-마흐디 탄신일 (샤으반 중순)" }, 16: { type: "severe_nahas", name: "12대 흉일 (샤으반 16일)" } },
-      9: { 19: { type: "mourning", name: "이맘 알리 피습일" }, 21: { type: "mourning", name: "이맘 알리 순교일" }, 24: { type: "severe_nahas", name: "12대 흉일 (라마단 24일)" }, 27: { type: "holy", name: "라일랏 알-까드르 (권능의 밤)" } },
-      10: { 1: { type: "holy", name: "이드 알-피트르 (Eid al-Fitr)" }, 2: { type: "severe_nahas", name: "12대 흉일 (샤우왈 2일)" } },
-      11: { 28: { type: "severe_nahas", name: "12대 흉일 (둘 까아다 28일)" } },
-      12: { 8: { type: "severe_nahas", name: "12대 흉일 (타르위야)" }, 10: { type: "holy", name: "이드 알-아드하 (Eid al-Adha)" }, 18: { type: "holy", name: "이드 가디르 훔 (Ghadir Khumm)" } }
+      // 1. Muharram
+      1: {
+        10: { type: "mourning", name: "🏴 아슈라 (Roz-e-Ashura) - 이맘 후세인 순교일. 모든 축하/경사 절대 금기", badge: "bg-purple-950 text-purple-200 border-purple-800" },
+        12: { type: "mourning", name: "🏴 카르발라 순교자 3일제 (Soyyam of Shuhada-e-Karbala)", badge: "bg-purple-950 text-purple-200 border-purple-800" },
+        25: { type: "severe_nahas_mourning", name: "⚠️ 12대 흉일 & 제4대 이맘 자인 알-아비딘 순교일", badge: "bg-red-950 text-red-300 border-red-800" }
+      },
+      // 2. Safar
+      2: {
+        1: { type: "commemoration", name: "📜 예언자 가문(아흘 알-바이트) 야지드 궁정 압송일", badge: "bg-slate-800 text-slate-300 border-slate-700" },
+        10: { type: "severe_nahas", name: "⚠️ 12대 흉일 (사파르 10일)", badge: "bg-red-950 text-red-300 border-red-800" },
+        13: { type: "mourning", name: "🏴 사키나/루까이야 빈트 후세인 서거일", badge: "bg-purple-950 text-purple-200 border-purple-800" },
+        17: { type: "mourning", name: "🏴 제8대 이맘 알리 리다 순교일", badge: "bg-purple-950 text-purple-200 border-purple-800" },
+        20: { type: "mourning", name: "🏴 아르바인/체흘룸 (Chehlum of Shuhada-e-Karbala)", badge: "bg-purple-950 text-purple-200 border-purple-800" },
+        24: { type: "mourning", name: "🏴 우물 무사이브 서거일", badge: "bg-purple-950 text-purple-200 border-purple-800" },
+        28: { type: "mourning", name: "🏴 예언자 무함마드(SAW) 서거 & 제2대 이맘 하산 순교일", badge: "bg-purple-950 text-purple-200 border-purple-800" }
+      },
+      // 3. Rabi'ul Awwal
+      3: {
+        4: { type: "severe_nahas", name: "⚠️ 12대 흉일 (라비 I 4일)", badge: "bg-red-950 text-red-300 border-red-800" },
+        5: { type: "mourning", name: "🏴 파티마 마수마 쿰 서거일", badge: "bg-purple-950 text-purple-200 border-purple-800" },
+        8: { type: "mourning", name: "🏴 제11대 이맘 하산 알-아스카리 순교일", badge: "bg-purple-950 text-purple-200 border-purple-800" },
+        9: { type: "holy", name: "🎉 이드 에 슈자 (Eid-e-Shujah) & 이맘 무사 알-카짐 축일", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+        17: { type: "holy", name: "🌟 예언자 무함마드(SAW) & 제6대 이맘 자파르 알-사디크 탄신 대축일", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+        26: { type: "mourning", name: "🏴 아부 탈립 서거일", badge: "bg-purple-950 text-purple-200 border-purple-800" }
+      },
+      // 4. Rabi'ul Thani
+      4: {
+        10: { type: "holy", name: "🎉 제11대 이맘 하산 알-아스카리 탄신일", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+        11: { type: "mourning", name: "🏴 자파르 알-타이야르 순교일", badge: "bg-purple-950 text-purple-200 border-purple-800" },
+        28: { type: "severe_nahas", name: "⚠️ 12대 흉일 (라비 II 28일)", badge: "bg-red-950 text-red-300 border-red-800" }
+      },
+      // 5. Jamadi'ul Awwal
+      5: {
+        15: { type: "mourning", name: "🏴 파티마 알-자흐라 순교일 (Shahadat Syeda Fatima)", badge: "bg-purple-950 text-purple-200 border-purple-800" },
+        28: { type: "severe_nahas", name: "⚠️ 12대 흉일 (주마다 I 28일)", badge: "bg-red-950 text-red-300 border-red-800" }
+      },
+      // 6. Jamadi'ul Thani
+      6: {
+        12: { type: "severe_nahas", name: "⚠️ 12대 흉일 (주마다 II 12일)", badge: "bg-red-950 text-red-300 border-red-800" },
+        13: { type: "mourning", name: "🏴 움 알-바닌 서거일 (Bibi Ummul Baneen)", badge: "bg-purple-950 text-purple-200 border-purple-800" },
+        20: { type: "holy", name: "🌟 파티마 알-자흐라 탄신 축일 (Zahoor Syeda Fatima)", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" }
+      },
+      // 7. Rajab
+      7: {
+        1: { type: "holy", name: "🎉 제5대 이맘 무함마드 알-바키르 탄신일", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+        3: { type: "mourning", name: "🏴 제10대 이맘 알리 알-하디(나키) 순교일", badge: "bg-purple-950 text-purple-200 border-purple-800" },
+        9: { type: "holy", name: "🎉 알리 아스가르 탄신일 (Zahoor Ali Asghar)", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+        10: { type: "holy", name: "🎉 제9대 이맘 무함마드 알-타키 탄신일", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+        12: { type: "severe_nahas", name: "⚠️ 12대 흉일 (라잡 12일)", badge: "bg-red-950 text-red-300 border-red-800" },
+        13: { type: "holy", name: "🌟 제1대 이맘 알리 이븐 아비 탈립 탄신 대축일 (카바 탄생)", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+        22: { type: "commemoration", name: "🍽️ 이맘 자파르 알-사디크 니야즈 (Niyaz)", badge: "bg-blue-950 text-blue-300 border-blue-800" },
+        25: { type: "mourning", name: "🏴 제7대 이맘 무사 알-카짐 순교일", badge: "bg-purple-950 text-purple-200 border-purple-800" },
+        27: { type: "holy", name: "🌟 미으라즈 승천 대축일 (Eid-e-Mairaj)", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+        28: { type: "commemoration", name: "🐎 이맘 후세인 마디나 출발일", badge: "bg-slate-800 text-slate-300 border-slate-700" }
+      },
+      // 8. Shaban
+      8: {
+        1: { type: "holy", name: "🎉 우물 무사이브 탄신일", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+        3: { type: "holy", name: "🌟 제3대 이맘 후세인 탄신 대축일", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+        4: { type: "holy", name: "🌟 아불 파들 알-아바스 탄신 대축일", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+        5: { type: "holy", name: "🌟 제4대 이맘 알리 자인 알-아비딘(삿자드) 탄신 대축일", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+        7: { type: "holy", name: "🎉 카심 이븐 하산 탄신일", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+        11: { type: "holy", name: "🎉 알리 아크바르 탄신일", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+        15: { type: "holy", name: "🌟 제12대 이맘 알-마흐디 탄신 대축일 (샤으반 보름 대축제)", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+        16: { type: "severe_nahas", name: "⚠️ 12대 흉일 (샤으반 16일)", badge: "bg-red-950 text-red-300 border-red-800" }
+      },
+      // 9. Ramadan
+      9: {
+        10: { type: "mourning", name: "🏴 하디자 빈트 쿠와일리드 서거일 (Malika tul Arab)", badge: "bg-purple-950 text-purple-200 border-purple-800" },
+        15: { type: "holy", name: "🌟 제2대 이맘 하산 탄신 대축일", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+        19: { type: "mourning", name: "🏴 이맘 알리 피습일 (Subh-e-Zarbat)", badge: "bg-purple-950 text-purple-200 border-purple-800" },
+        21: { type: "mourning", name: "🏴 제1대 이맘 알리 순교일", badge: "bg-purple-950 text-purple-200 border-purple-800" },
+        24: { type: "severe_nahas", name: "⚠️ 12대 흉일 (라마단 24일)", badge: "bg-red-950 text-red-300 border-red-800" },
+        27: { type: "holy", name: "🌟 라일랏 알-까드르 (Laylat al-Qadr, 권능의 밤)", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" }
+      },
+      // 10. Shawwal
+      10: {
+        1: { type: "holy", name: "🌟 이드 알-피트르 (Eid-ul-Fitr, 단식 종료 대축제)", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+        2: { type: "severe_nahas", name: "⚠️ 12대 흉일 (샤우왈 2일)", badge: "bg-red-950 text-red-300 border-red-800" },
+        15: { type: "mourning", name: "🏴 이맘 자파르 알-사디크 & 하즈라트 함자 순교일", badge: "bg-purple-950 text-purple-200 border-purple-800" }
+      },
+      // 11. Dhu al-Qi'dah (Zeeqad)
+      11: {
+        1: { type: "holy", name: "🎉 아부 탈립 & 파티마 마수마 쿰 탄신일", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+        11: { type: "holy", name: "🌟 제8대 이맘 알리 리다 탄신 대축일", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+        28: { type: "severe_nahas", name: "⚠️ 12대 흉일 (둘 까아다 28일)", badge: "bg-red-950 text-red-300 border-red-800" },
+        29: { type: "mourning", name: "🏴 제9대 이맘 무함마드 알-타키 순교일", badge: "bg-purple-950 text-purple-200 border-purple-800" }
+      },
+      // 12. Dhu al-Hijjah (Zilhajj)
+      12: {
+        1: { type: "holy", name: "💍 알리와 파티마의 신성한 혼인 기념일 (Aqd-e-Syeda)", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+        7: { type: "mourning", name: "🏴 제5대 이맘 무함마드 알-바키르 순교일", badge: "bg-purple-950 text-purple-200 border-purple-800" },
+        8: { type: "severe_nahas_mourning", name: "⚠️ 12대 흉일 (타르위야) & 이맘 후세인 카르발라 출발일", badge: "bg-red-950 text-red-300 border-red-800" },
+        9: { type: "mourning", name: "🏴 무슬림 이븐 아킬 순교일", badge: "bg-purple-950 text-purple-200 border-purple-800" },
+        10: { type: "holy", name: "🌟 이드 알-아드하 (Eid-ul-Azha, 희생제 대축일)", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+        15: { type: "holy", name: "🎉 제10대 이맘 알리 알-하디(나키) 탄신 축일", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+        18: { type: "holy", name: "🌟 이드 가디르 훔 (Eid-e-Ghadir) & 파티마 출가일 (최대 경축일)", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" },
+        22: { type: "mourning", name: "🏴 무슬림 이븐 아킬의 어린 아들들 순교일", badge: "bg-purple-950 text-purple-200 border-purple-800" },
+        24: { type: "holy", name: "🌟 이드 알-무바힐라 (Eid-e-Mubahila) & 후세인 영애 탄신일", badge: "bg-emerald-950 text-emerald-300 border-emerald-700" }
+      }
     };
+
+    /* =========================================================================
+       3-1. GREGORIAN SPECIAL EVENTS (Astronomical & Seasonal in JST)
+       ========================================================================= */
+    const GREGORIAN_SPECIAL_EVENTS = {
+      "2026-03-20": { type: "solar_season", title: "🌱 노우루즈 (Day of Nauroz)", desc: "봄의 시작 (동경시 23:46 절입)" },
+      "2026-08-13": { type: "eclipse", title: "🌑 일식 (Solar Eclipse)", desc: "동경시 02:17 ~ 04:06 (특별 기도 권장)" },
+      "2026-08-28": { type: "eclipse", title: "🌕 월식 (Lunar Eclipse)", desc: "동경시 10:23 ~ 14:15 (특별 기도 권장)" }
+    };
+
+    /* =========================================================================
+       3-2. QAMAR DAR AQRAB (달의 전갈자리 진입 기간 - 동경 표준시 JST UTC+9)
+            전통 하디스: 혼인(결혼/약혼) 및 여행 출발 절대 금기, 중요 계약 보류
+       ========================================================================= */
+    const QAMAR_DAR_AQRAB_JST = [
+      { start: new Date(2026, 0, 11, 19, 56), end: new Date(2026, 0, 14, 8, 35), label: "1월 11일 19:56 ~ 1월 14일 08:35 (JST)" },
+      { start: new Date(2026, 1, 8, 4, 14),   end: new Date(2026, 1, 10, 16, 23), label: "2월 8일 04:14 ~ 2월 10일 16:23 (JST)" },
+      { start: new Date(2026, 2, 7, 13, 3),   end: new Date(2026, 2, 10, 0, 38),  label: "3월 7일 13:03 ~ 3월 10일 00:38 (JST)" },
+      { start: new Date(2026, 3, 3, 20, 12),  end: new Date(2026, 3, 6, 7, 33),   label: "4월 3일 20:12 ~ 4월 6일 07:33 (JST)" },
+      { start: new Date(2026, 4, 1, 3, 3),    end: new Date(2026, 4, 3, 14, 35),  label: "5월 1일 03:03 ~ 5월 3일 14:35 (JST)" },
+      { start: new Date(2026, 4, 28, 8, 54),  end: new Date(2026, 4, 30, 20, 46), label: "5월 28일 08:54 ~ 5월 30일 20:46 (JST)" },
+      { start: new Date(2026, 5, 24, 14, 44), end: new Date(2026, 5, 27, 2, 42),  label: "6월 24일 14:44 ~ 6월 27일 02:42 (JST)" },
+      { start: new Date(2026, 6, 21, 21, 36), end: new Date(2026, 6, 24, 9, 8),   label: "7월 21일 21:36 ~ 7월 24일 09:08 (JST)" },
+      { start: new Date(2026, 7, 18, 5, 47),  end: new Date(2026, 7, 20, 16, 31), label: "8월 18일 05:47 ~ 8월 20일 16:31 (JST)" },
+      { start: new Date(2026, 8, 14, 14, 45), end: new Date(2026, 8, 17, 0, 42),  label: "9월 14일 14:45 ~ 9월 17일 00:42 (JST)" },
+      { start: new Date(2026, 9, 11, 23, 22), end: new Date(2026, 9, 14, 9, 1),   label: "10월 11일 23:22 ~ 10월 14일 09:01 (JST)" },
+      { start: new Date(2026, 10, 8, 7, 41),  end: new Date(2026, 10, 10, 17, 37),label: "11월 8일 07:41 ~ 11월 10일 17:37 (JST)" },
+      { start: new Date(2026, 11, 5, 13, 36), end: new Date(2026, 11, 8, 0, 8),   label: "12월 5일 13:36 ~ 12월 8일 00:08 (JST)" },
+      { start: new Date(2027, 0, 1, 19, 17),  end: new Date(2027, 0, 4, 5, 58),   label: "2027년 1월 1일 19:17 ~ 1월 4일 05:58 (JST)" },
+      { start: new Date(2027, 0, 29, 2, 22),  end: new Date(2027, 0, 31, 12, 15), label: "2027년 1월 29일 02:22 ~ 1월 31일 12:15 (JST)" }
+    ];
+
+    function checkQamarDarAqrab(gregDate) {
+      if (!gregDate) return { isActive: false, period: null };
+      const startOfDay = new Date(gregDate.getFullYear(), gregDate.getMonth(), gregDate.getDate(), 0, 0, 0);
+      const endOfDay = new Date(gregDate.getFullYear(), gregDate.getMonth(), gregDate.getDate(), 23, 59, 59);
+
+      for (let i = 0; i < QAMAR_DAR_AQRAB_JST.length; i++) {
+        const p = QAMAR_DAR_AQRAB_JST[i];
+        // Overlaps if the period overlaps any part of the day
+        if (p.end >= startOfDay && p.start <= endOfDay) {
+          return {
+            isActive: true,
+            period: p,
+            label: p.label
+          };
+        }
+      }
+      return { isActive: false, period: null };
+    }
 
     /* =========================================================================
        4. CALIBRATED HIJRI ANCHOR TABLE & CONVERTER (2026-2027)
@@ -851,10 +1116,7 @@
     ];
 
     function gregorianToHijri(date) {
-      // Normalize target date to midnight UTC/Local
       const target = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-      
-      // Apply sighting offset if any
       if (hijriOffset !== 0) {
         target.setDate(target.getDate() + hijriOffset);
       }
@@ -862,7 +1124,6 @@
       for (let i = 0; i < HIJRI_MONTHS_TABLE.length; i++) {
         const item = HIJRI_MONTHS_TABLE[i];
         const nextItem = HIJRI_MONTHS_TABLE[i + 1];
-
         const start = item.start;
         const end = nextItem ? nextItem.start : new Date(start.getTime() + item.days * 86400000);
 
@@ -879,7 +1140,6 @@
         }
       }
 
-      // Fallback for dates outside calibrated table
       const day = date.getDate();
       const month = date.getMonth() + 1;
       const year = date.getFullYear();
@@ -903,9 +1163,9 @@
     }
 
     /* =========================================================================
-       5. 7x30 = 210 COMBINATION SYNTHESIS ENGINE
+       5. 7x30 = 210 COMBINATION SYNTHESIS ENGINE (+ Qamar dar Aqrab in JST)
        ========================================================================= */
-    function evaluateSynthesis(weekday, lunarDay, hijriMonth) {
+    function evaluateSynthesis(weekday, lunarDay, hijriMonth, gregDate = null) {
       const lData = LUNAR_DAYS_DB[lunarDay] || LUNAR_DAYS_DB[1];
       const wData = WEEKDAYS_DB[weekday] || WEEKDAYS_DB[0];
       const monthSpecial = MONTHLY_SPECIAL_DAYS[hijriMonth]?.[lunarDay];
@@ -913,108 +1173,149 @@
       let baseScore = lData.score;
       let finalScore = baseScore + wData.scoreMod;
 
-      // Check special month-level overrides
       let isSpecialNahas = false;
       let isMourning = false;
       let isHoly = false;
+      let isCommemoration = false;
       let specialTitle = "";
+      let specialBadge = "";
 
+      // 1. Month-level special days (HubeAli data)
       if (monthSpecial) {
         specialTitle = monthSpecial.name;
-        if (monthSpecial.type === "severe_nahas") {
+        specialBadge = monthSpecial.badge || "";
+        if (monthSpecial.type === "severe_nahas" || monthSpecial.type === "severe_nahas_mourning") {
           isSpecialNahas = true;
           finalScore = Math.min(finalScore, 10);
         } else if (monthSpecial.type === "mourning") {
           isMourning = true;
-          finalScore = Math.min(finalScore, 5);
+          finalScore = Math.min(finalScore, 15);
         } else if (monthSpecial.type === "holy") {
           isHoly = true;
           finalScore = Math.min(100, finalScore + 20);
+        } else if (monthSpecial.type === "commemoration") {
+          isCommemoration = true;
         }
       }
 
-      // Clamp score 0 ~ 100
-      finalScore = Math.max(0, Math.min(100, finalScore));
-
-      // Calculate composite grade
-      let grade = "평";
-      let gradeColor = "text-slate-300";
-      let badgeBg = "bg-slate-700 text-slate-200";
-
-      if (isMourning) {
-        grade = "대추모일";
-        gradeColor = "text-purple-400";
-        badgeBg = "bg-purple-950 text-purple-200 border border-purple-800";
-      } else if (isSpecialNahas || finalScore <= 15) {
-        grade = "대흉 (大凶)";
-        gradeColor = "text-red-500 font-bold";
-        badgeBg = "bg-red-950 text-red-300 border border-red-800";
-      } else if (finalScore <= 35) {
-        grade = "흉 (凶)";
-        gradeColor = "text-rose-400";
-        badgeBg = "bg-rose-950 text-rose-300 border border-rose-800";
-      } else if (finalScore <= 60) {
-        grade = "조건/주의";
-        gradeColor = "text-amber-400";
-        badgeBg = "bg-amber-950 text-amber-300 border border-amber-800";
-      } else if (finalScore <= 80) {
-        grade = "길 (吉)";
-        gradeColor = "text-blue-400";
-        badgeBg = "bg-blue-950 text-blue-300 border border-blue-800";
-      } else {
-        grade = "대길 (大吉)";
-        gradeColor = "text-emerald-400 font-extrabold";
-        badgeBg = "bg-emerald-950 text-emerald-300 border border-emerald-700 shadow-sm shadow-emerald-900";
+      // 2. Gregorian special events (Nauroz, Eclipses)
+      let solarEvent = null;
+      if (gregDate) {
+        const y = gregDate.getFullYear();
+        const m = String(gregDate.getMonth() + 1).padStart(2, '0');
+        const d = String(gregDate.getDate()).padStart(2, '0');
+        const ymd = `${y}-${m}-${d}`;
+        if (GREGORIAN_SPECIAL_EVENTS[ymd]) {
+          solarEvent = GREGORIAN_SPECIAL_EVENTS[ymd];
+          if (!specialTitle) specialTitle = solarEvent.title;
+        }
       }
 
-      // Activity-specific evaluations
+      // 3. Qamar dar Aqrab (달의 전갈자리 진입 - 동경 표준시)
+      const qamarStatus = checkQamarDarAqrab(gregDate);
+      if (qamarStatus.isActive) {
+        finalScore = Math.max(10, finalScore - 15); // Caution penalty
+      }
+
+      finalScore = Math.max(0, Math.min(100, finalScore));
+
+      let grade = "평";
+      let shortGrade = "평";
+      let gradeColor = "text-slate-300";
+      let badgeBg = "bg-gray-800 text-slate-300 border border-gray-700";
+      let dotColor = "bg-slate-400";
+
+      if (isMourning || (monthSpecial && monthSpecial.type === "severe_nahas_mourning")) {
+        grade = "대추모일";
+        shortGrade = "추모";
+        gradeColor = "text-purple-400 font-bold";
+        badgeBg = "bg-purple-950 text-purple-200 border border-purple-800";
+        dotColor = "bg-purple-500";
+      } else if (isSpecialNahas || finalScore <= 15) {
+        grade = "대흉 (大凶)";
+        shortGrade = "대흉";
+        gradeColor = "text-red-400 font-black";
+        badgeBg = "bg-red-950 text-red-300 border border-red-800";
+        dotColor = "bg-red-500";
+      } else if (finalScore <= 35) {
+        grade = "흉 (凶)";
+        shortGrade = "흉";
+        gradeColor = "text-rose-400 font-bold";
+        badgeBg = "bg-rose-950 text-rose-300 border border-rose-800";
+        dotColor = "bg-rose-500";
+      } else if (finalScore <= 60) {
+        grade = "조건/주의";
+        shortGrade = "주의";
+        gradeColor = "text-amber-400 font-bold";
+        badgeBg = "bg-amber-950 text-amber-300 border border-amber-800";
+        dotColor = "bg-amber-400";
+      } else if (finalScore <= 80) {
+        grade = "길 (吉)";
+        shortGrade = "길";
+        gradeColor = "text-blue-400 font-bold";
+        badgeBg = "bg-blue-950 text-blue-300 border border-blue-800";
+        dotColor = "bg-blue-400";
+      } else {
+        grade = "대길 (大吉)";
+        shortGrade = "대길";
+        gradeColor = "text-emerald-400 font-black";
+        badgeBg = "bg-emerald-950 text-emerald-300 border border-emerald-700 shadow-sm shadow-emerald-900";
+        dotColor = "bg-emerald-400";
+      }
+
       const activities = {
-        marriage: { name: "혼인/약혼", status: "보통", badge: "bg-slate-800 text-slate-300" },
-        travel: { name: "여행/출장", status: "보통", badge: "bg-slate-800 text-slate-300" },
-        business: { name: "계약/매매", status: "보통", badge: "bg-slate-800 text-slate-300" },
-        building: { name: "이사/건축", status: "보통", badge: "bg-slate-800 text-slate-300" },
-        cupping: { name: "사혈/부항", status: "보통", badge: "bg-slate-800 text-slate-300" },
-        government: { name: "청원/알현", status: "보통", badge: "bg-slate-800 text-slate-300" }
+        marriage: { name: "혼인/약혼", status: "보통", badge: "bg-gray-800 text-slate-300" },
+        travel: { name: "여행/출장", status: "보통", badge: "bg-gray-800 text-slate-300" },
+        business: { name: "계약/매매", status: "보통", badge: "bg-gray-800 text-slate-300" },
+        building: { name: "이사/건축", status: "보통", badge: "bg-gray-800 text-slate-300" },
+        cupping: { name: "사혈/부항", status: "보통", badge: "bg-gray-800 text-slate-300" },
+        government: { name: "청원/알현", status: "보통", badge: "bg-gray-800 text-slate-300" }
       };
 
-      // 1. Marriage
-      if (isMourning || lunarDay === 26 || [3, 5, 13, 21, 24, 25].includes(lunarDay)) {
+      // 1. Marriage (Strictly prohibited during Qamar dar Aqrab & Mourning)
+      if (qamarStatus.isActive) {
+        activities.marriage = { name: "혼인/약혼", status: "절대 금기 (전갈자리)", badge: "bg-red-950 text-red-300 border border-red-800" };
+      } else if (isMourning || lunarDay === 26 || [3, 5, 13, 21, 24, 25].includes(lunarDay)) {
         activities.marriage = { name: "혼인/약혼", status: "절대 금기", badge: "bg-red-950 text-red-300" };
-      } else if ([1, 2, 6, 12, 17, 18, 22, 23, 27, 30].includes(lunarDay) || weekday === 5) {
+      } else if ([1, 2, 6, 12, 17, 18, 22, 23, 27, 30].includes(lunarDay) || weekday === 5 || isHoly) {
         activities.marriage = { name: "혼인/약혼", status: "최상 길일", badge: "bg-emerald-950 text-emerald-300" };
       }
 
-      // 2. Travel
-      if (isSpecialNahas || [3, 4, 5, 13, 16, 21, 24, 25].includes(lunarDay)) {
+      // 2. Travel (Prohibited during Qamar dar Aqrab & Nahas)
+      if (qamarStatus.isActive) {
+        activities.travel = { name: "여행/출장", status: "출발 금기 (전갈자리)", badge: "bg-rose-950 text-rose-300 border border-rose-800" };
+      } else if (isSpecialNahas || [3, 4, 5, 13, 16, 21, 24, 25].includes(lunarDay)) {
         activities.travel = { name: "여행/출장", status: "위험/금기", badge: "bg-red-950 text-red-300" };
       } else if (weekday === 6 || [1, 2, 6, 9, 11, 18, 19, 22, 23, 28, 29].includes(lunarDay)) {
         activities.travel = { name: "여행/출장", status: "안전 길일", badge: "bg-emerald-950 text-emerald-300" };
       }
 
       // 3. Business
-      if ([3, 5, 13, 16, 24, 25].includes(lunarDay)) {
+      if (qamarStatus.isActive) {
+        activities.business = { name: "계약/매매", status: "신중/보류", badge: "bg-amber-950 text-amber-300" };
+      } else if ([3, 5, 13, 16, 24, 25].includes(lunarDay)) {
         activities.business = { name: "계약/매매", status: "손실 주의", badge: "bg-rose-950 text-rose-300" };
-      } else if ([1, 6, 7, 8, 10, 14, 17, 18, 22, 23, 27, 28].includes(lunarDay)) {
+      } else if ([1, 6, 7, 8, 10, 14, 17, 18, 22, 23, 27, 28].includes(lunarDay) || isHoly) {
         activities.business = { name: "계약/매매", status: "수익 길일", badge: "bg-emerald-950 text-emerald-300" };
       }
 
-      // 4. Building / Moving
+      // 4. Building
       if ([3, 5, 13, 21, 24, 25].includes(lunarDay)) {
         activities.building = { name: "이사/건축", status: "보류 권장", badge: "bg-rose-950 text-rose-300" };
       } else if ([1, 2, 7, 18, 27, 29, 30].includes(lunarDay) || weekday === 0) {
         activities.building = { name: "이사/건축", status: "완성 길일", badge: "bg-emerald-950 text-emerald-300" };
       }
 
-      // 5. Cupping / Medical
+      // 5. Cupping
       if ((weekday === 2 || weekday === 4) && [15, 17, 19, 21].includes(lunarDay)) {
         activities.cupping = { name: "사혈/부항", status: "연중 최상", badge: "bg-emerald-950 text-emerald-300" };
       } else if ([17, 21].includes(lunarDay)) {
         activities.cupping = { name: "사혈/부항", status: "권장", badge: "bg-teal-950 text-teal-300" };
       } else if ([27, 28].includes(lunarDay)) {
-        activities.cupping = { name: "사혈/부항", status: "비추천", badge: "bg-slate-800 text-slate-400" };
+        activities.cupping = { name: "사혈/부항", status: "비추천", badge: "bg-gray-800 text-slate-400" };
       }
 
-      // 6. Government / Meetings
+      // 6. Government
       if ([3, 5, 8, 10, 11, 13, 16, 21, 24, 25].includes(lunarDay)) {
         activities.government = { name: "청원/알현", status: "불리", badge: "bg-rose-950 text-rose-300" };
       } else if ([1, 4, 8, 9, 14, 18, 19, 22, 23, 27].includes(lunarDay) || weekday === 4) {
@@ -1024,12 +1325,18 @@
       return {
         finalScore,
         grade,
+        shortGrade,
         gradeColor,
         badgeBg,
+        dotColor,
         isSpecialNahas,
         isMourning,
         isHoly,
+        isCommemoration,
         specialTitle,
+        specialBadge,
+        solarEvent,
+        qamarStatus,
         activities,
         lData,
         wData
@@ -1037,26 +1344,159 @@
     }
 
     /* =========================================================================
-       6. APPLICATION STATE & CALENDAR CONTROLLER
+       6. APPLICATION STATE & REAL-TIME LIVE CONTROLLER
        ========================================================================= */
-    let currentDate = new Date(2026, 7, 19); // Default: 2026-08-19
+    let currentDate = new Date(); // Real-time dynamic current date
+    let lastKnownDay = new Date().getDate();
+    let lastKnownMonth = new Date().getMonth();
+    let lastKnownYear = new Date().getFullYear();
     let currentFilter = 'all';
+    let mobileCalendarMode = 'grid'; // 'grid' or 'list'
 
     function initApp() {
-      // Populate 30 days in simulator selector
+      // Bound currentDate between 2026 and 2027 if system clock is outside
+      const now = new Date();
+      if (now.getFullYear() < 2026) currentDate = new Date(2026, 0, 1);
+      else if (now.getFullYear() > 2027) currentDate = new Date(2027, 11, 31);
+      else currentDate = new Date();
+
       const simLunarSelect = document.getElementById("simLunarDay");
       simLunarSelect.innerHTML = "";
+      const currentHijriToday = gregorianToHijri(now);
+
       for (let i = 1; i <= 30; i++) {
         const opt = document.createElement("option");
         opt.value = i;
         opt.textContent = `${i}일 (${LUNAR_DAYS_DB[i].title} - ${LUNAR_DAYS_DB[i].grade})`;
-        if (i === 6) opt.selected = true;
+        if (i === currentHijriToday.day) opt.selected = true;
         simLunarSelect.appendChild(opt);
       }
 
       renderCalendar();
       runSimulation();
+      updateLiveClockAndStatus();
+
+      // Start 1-second live ticker for real-time clock and automatic midnight day-change detection
+      setInterval(updateLiveClockAndStatus, 1000);
+
+      // Auto re-sync when browser tab or phone screen is turned back on
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          checkAndAutoSyncDate();
+        }
+      });
+      window.addEventListener("focus", checkAndAutoSyncDate);
+
       lucide.createIcons();
+    }
+
+    /* Real-Time Live Clock & Automatic Midnight Shift Engine */
+    function updateLiveClockAndStatus() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth() + 1;
+      const d = now.getDate();
+      const wNames = ["일", "월", "화", "수", "목", "금", "토"];
+      const wName = wNames[now.getDay()];
+
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+
+      // Update Live Clock Text
+      const clockEl = document.getElementById("liveClockText");
+      if (clockEl) {
+        clockEl.textContent = `${y}.${m}.${d} (${wName}) ${hh}:${mm}:${ss} JST`;
+      }
+
+      // Calculate Real-Time Hijri and Synthesis for Right Now
+      const todayHijri = gregorianToHijri(now);
+      const todayEval = evaluateSynthesis(now.getDay(), todayHijri.day, todayHijri.month, now);
+
+      // Update Hijri Badge
+      const hijriBadgeEl = document.getElementById("liveHijriBadge");
+      if (hijriBadgeEl) {
+        hijriBadgeEl.textContent = `• 음력 ${todayHijri.monthName.split(' ')[0]} ${todayHijri.day}일`;
+      }
+
+      // Update Grade Badge
+      const gradeBadgeEl = document.getElementById("liveGradeBadge");
+      if (gradeBadgeEl) {
+        gradeBadgeEl.textContent = `${todayEval.grade} (${todayEval.finalScore}점)`;
+        gradeBadgeEl.className = `px-2.5 sm:px-3 py-1 rounded-xl text-xs sm:text-sm font-black shadow-md ${todayEval.badgeBg}`;
+      }
+
+      // Update Verdict Text
+      const verdictEl = document.getElementById("liveTodayVerdict");
+      if (verdictEl) {
+        let text = `오늘: <strong>${todayEval.lData.title}</strong> (${todayEval.wData.quality}). `;
+        if (todayEval.qamarStatus.isActive) {
+          text += `<span class="text-amber-400 font-bold">⚠️ 현재 전갈자리 달 진행 중 (혼인·여행 보류)</span>`;
+        } else if (todayEval.specialTitle) {
+          text += `<span class="text-teal-300 font-bold">${todayEval.specialTitle}</span>`;
+        } else {
+          text += `권장: ${todayEval.lData.dos.slice(0, 2).join(', ')}`;
+        }
+        verdictEl.innerHTML = text;
+      }
+
+      // Update Special Alert Banner
+      const alertBanner = document.getElementById("liveSpecialAlertBanner");
+      if (alertBanner) {
+        if (todayEval.qamarStatus.isActive) {
+          alertBanner.classList.remove("hidden");
+          alertBanner.innerHTML = `
+            <div class="flex items-center gap-1.5 text-amber-300 font-bold">
+              <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+              <span>🦂 [실시간 경보] 전갈자리 달(Qamar dar Aqrab) 진행 중:</span>
+            </div>
+            <div class="text-amber-200/90 text-[10px] sm:text-[11px] font-medium">${todayEval.qamarStatus.label}</div>
+          `;
+        } else if (todayEval.specialTitle) {
+          alertBanner.classList.remove("hidden");
+          alertBanner.innerHTML = `
+            <div class="flex items-center gap-1.5 text-emerald-300 font-bold">
+              <span>🌟 [오늘의 축일/기념일]</span>
+              <span>${todayEval.specialTitle}</span>
+            </div>
+            <div class="text-slate-400 text-[10px]">${todayHijri.year} AH</div>
+          `;
+        } else {
+          alertBanner.classList.add("hidden");
+        }
+      }
+
+      // Automatic Midnight Detection: If day has changed, refresh calendar view automatically!
+      if (now.getDate() !== lastKnownDay || now.getMonth() !== lastKnownMonth || now.getFullYear() !== lastKnownYear) {
+        lastKnownDay = now.getDate();
+        lastKnownMonth = now.getMonth();
+        lastKnownYear = now.getFullYear();
+        
+        // Auto update calendar view to new day
+        currentDate = new Date();
+        renderCalendar();
+        if (mobileCalendarMode === 'list') renderCalendarList();
+      }
+    }
+
+    function checkAndAutoSyncDate() {
+      const now = new Date();
+      if (now.getDate() !== lastKnownDay || now.getMonth() !== lastKnownMonth || now.getFullYear() !== lastKnownYear) {
+        lastKnownDay = now.getDate();
+        lastKnownMonth = now.getMonth();
+        lastKnownYear = now.getFullYear();
+        currentDate = new Date();
+        renderCalendar();
+        if (mobileCalendarMode === 'list') renderCalendarList();
+      }
+      updateLiveClockAndStatus();
+    }
+
+    function openTodayLiveModal() {
+      const now = new Date();
+      const hijri = gregorianToHijri(now);
+      const evalRes = evaluateSynthesis(now.getDay(), hijri.day, hijri.month, now);
+      openDayModal(now, hijri, evalRes);
     }
 
     function switchView(viewName) {
@@ -1064,55 +1504,94 @@
       document.getElementById("viewSimulator").classList.toggle("hidden", viewName !== 'simulator');
       document.getElementById("viewTheory").classList.toggle("hidden", viewName !== 'theory');
 
-      // Update Tab Styles
-      const tabs = [
+      // Update Desktop Tabs
+      const desktopTabs = [
         { id: 'tabBtnCalendar', name: 'calendar' },
         { id: 'tabBtnSimulator', name: 'simulator' },
         { id: 'tabBtnTheory', name: 'theory' }
       ];
-
-      tabs.forEach(tab => {
+      desktopTabs.forEach(tab => {
         const btn = document.getElementById(tab.id);
+        if (!btn) return;
         if (tab.name === viewName) {
-          btn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 bg-teal-600 text-white shadow";
+          btn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 bg-teal-600 text-white shadow-sm";
         } else {
-          btn.className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-slate-400 hover:text-slate-200";
+          btn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 text-slate-400 hover:text-slate-200";
         }
       });
+
+      // Update Mobile Nav Tabs
+      const navTabs = [
+        { id: 'navBtnCalendar', name: 'calendar' },
+        { id: 'navBtnSimulator', name: 'simulator' },
+        { id: 'navBtnTheory', name: 'theory' }
+      ];
+      navTabs.forEach(tab => {
+        const btn = document.getElementById(tab.id);
+        if (!btn) return;
+        if (tab.name === viewName) {
+          btn.className = "flex flex-col items-center justify-center py-1 text-teal-400 transition font-bold";
+        } else {
+          btn.className = "flex flex-col items-center justify-center py-1 text-slate-400 hover:text-slate-200 transition font-medium";
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    function setMobileCalendarMode(mode) {
+      mobileCalendarMode = mode;
+      const isGrid = (mode === 'grid');
+      document.getElementById("calendarGridContainer").classList.toggle("hidden", !isGrid);
+      document.getElementById("calendarListContainer").classList.toggle("hidden", isGrid);
+
+      document.getElementById("btnMobileGrid").className = isGrid 
+        ? "px-2.5 py-1 text-[11px] font-bold rounded-md bg-teal-600 text-white transition flex items-center gap-1"
+        : "px-2.5 py-1 text-[11px] font-bold rounded-md text-slate-400 hover:text-white transition flex items-center gap-1";
+
+      document.getElementById("btnMobileList").className = !isGrid 
+        ? "px-2.5 py-1 text-[11px] font-bold rounded-md bg-teal-600 text-white transition flex items-center gap-1"
+        : "px-2.5 py-1 text-[11px] font-bold rounded-md text-slate-400 hover:text-white transition flex items-center gap-1";
+
+      if (!isGrid) renderCalendarList();
       lucide.createIcons();
     }
 
     function changeMonth(delta) {
       currentDate.setMonth(currentDate.getMonth() + delta);
-      // Bound between 2026-01-01 and 2027-12-31
       if (currentDate.getFullYear() < 2026) currentDate = new Date(2026, 0, 1);
       if (currentDate.getFullYear() > 2027) currentDate = new Date(2027, 11, 31);
       renderCalendar();
+      if (mobileCalendarMode === 'list') renderCalendarList();
     }
 
     function goToToday() {
-      currentDate = new Date(2026, 7, 19);
+      currentDate = new Date();
       renderCalendar();
+      if (mobileCalendarMode === 'list') renderCalendarList();
     }
 
     function setFilter(filterType) {
       currentFilter = filterType;
       document.querySelectorAll(".filter-btn").forEach(btn => {
         if (btn.dataset.filter === filterType) {
-          btn.className = "filter-btn active-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 hover:border-slate-600 transition";
+          btn.className = "filter-btn active-filter-btn px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-medium bg-gray-900 border border-gray-800 text-slate-300 hover:border-gray-700 transition flex-shrink-0";
         } else {
-          btn.className = "filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 border border-slate-700 text-slate-300 hover:border-slate-600 transition";
+          btn.className = "filter-btn px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-medium bg-gray-900 border border-gray-800 text-slate-300 hover:border-gray-700 transition flex-shrink-0";
         }
       });
       renderCalendar();
+      if (mobileCalendarMode === 'list') renderCalendarList();
     }
 
     function setHijriOffset(offset) {
       hijriOffset = offset;
-      document.getElementById("btnOffsetMinus").className = offset === -1 ? "px-1.5 py-0.5 rounded bg-teal-600 text-white font-bold" : "px-1.5 py-0.5 rounded hover:bg-slate-700 text-slate-300";
-      document.getElementById("btnOffsetZero").className = offset === 0 ? "px-1.5 py-0.5 rounded bg-teal-600 text-white font-bold" : "px-1.5 py-0.5 rounded hover:bg-slate-700 text-slate-300";
-      document.getElementById("btnOffsetPlus").className = offset === 1 ? "px-1.5 py-0.5 rounded bg-teal-600 text-white font-bold" : "px-1.5 py-0.5 rounded hover:bg-slate-700 text-slate-300";
+      document.getElementById("btnOffsetMinus").className = offset === -1 ? "px-1.5 py-0.5 rounded bg-teal-600 text-white font-bold" : "px-1.5 py-0.5 rounded text-slate-400 hover:text-white";
+      document.getElementById("btnOffsetZero").className = offset === 0 ? "px-1.5 py-0.5 rounded bg-teal-600 text-white font-bold" : "px-1.5 py-0.5 rounded text-slate-400 hover:text-white";
+      document.getElementById("btnOffsetPlus").className = offset === 1 ? "px-1.5 py-0.5 rounded bg-teal-600 text-white font-bold" : "px-1.5 py-0.5 rounded text-slate-400 hover:text-white";
       renderCalendar();
+      if (mobileCalendarMode === 'list') renderCalendarList();
       runSimulation();
     }
 
@@ -1125,9 +1604,8 @@
       const firstDayOfMonth = new Date(year, month, 1);
       const lastDayOfMonth = new Date(year, month + 1, 0);
       const totalDays = lastDayOfMonth.getDate();
-      const startDayOfWeek = firstDayOfMonth.getDay(); // 0: Sun ... 6: Sat
+      const startDayOfWeek = firstDayOfMonth.getDay();
 
-      // Sample Hijri info for header
       const midHijri = gregorianToHijri(new Date(year, month, 15));
       document.getElementById("currentHijriSummary").textContent = `이슬람력 ${midHijri.year}년 ${midHijri.monthName}`;
 
@@ -1137,70 +1615,96 @@
       // Previous month filler days
       for (let i = 0; i < startDayOfWeek; i++) {
         const cell = document.createElement("div");
-        cell.className = "min-h-[100px] sm:min-h-[120px] bg-slate-900/30 p-2 opacity-30 border border-slate-800/40 select-none";
+        cell.className = "min-h-[78px] sm:min-h-[110px] bg-gray-950/40 p-1 sm:p-2 opacity-25 select-none";
         grid.appendChild(cell);
       }
+
+      // Real-time Today reference
+      const now = new Date();
+      const currentRealYear = now.getFullYear();
+      const currentRealMonth = now.getMonth();
+      const currentRealDay = now.getDate();
 
       // Actual month days
       for (let day = 1; day <= totalDays; day++) {
         const d = new Date(year, month, day);
         const weekday = d.getDay();
         const hijri = gregorianToHijri(d);
-        const evalResult = evaluateSynthesis(weekday, hijri.day, hijri.month);
+        const evalResult = evaluateSynthesis(weekday, hijri.day, hijri.month, d);
 
-        const isToday = (year === 2026 && month === 7 && day === 19);
+        const isToday = (year === currentRealYear && month === currentRealMonth && day === currentRealDay);
 
         // Filter highlight check
         let isHighlightedByFilter = false;
         if (currentFilter !== 'all') {
           const act = evalResult.activities[currentFilter];
-          if (act && (act.status === "최상 길일" || act.status === "안전 길일" || act.status === "수익 길일" || act.status === "완성 길일" || act.status === "연중 최상" || act.status === "성취 길일")) {
+          if (act && (act.status.includes("길일") || act.status.includes("최상") || act.status.includes("권장"))) {
             isHighlightedByFilter = true;
           }
         }
 
         const cell = document.createElement("div");
-        let borderHighlight = isToday ? "ring-2 ring-teal-400 bg-teal-950/30" : "hover:border-slate-600 bg-slate-900/80";
+        let borderHighlight = isToday ? "ring-2 ring-teal-400 bg-teal-950/50 shadow-lg shadow-teal-950/50" : "hover:border-teal-500/50 bg-gray-900/80 active:bg-gray-800";
         if (currentFilter !== 'all' && isHighlightedByFilter) {
-          borderHighlight = "ring-2 ring-emerald-400 bg-emerald-950/40";
+          borderHighlight = "ring-2 ring-emerald-400 bg-emerald-950/50";
         }
 
-        cell.className = `min-h-[105px] sm:min-h-[125px] p-2 flex flex-col justify-between cursor-pointer transition border border-slate-800/80 rounded-lg ${borderHighlight}`;
+        cell.className = `min-h-[78px] sm:min-h-[115px] p-1.5 sm:p-2 flex flex-col justify-between cursor-pointer transition-all border border-gray-800/80 rounded-lg select-none ${borderHighlight}`;
         cell.onclick = () => openDayModal(d, hijri, evalResult);
 
-        // Header inside cell
+        // Top Row: Day Number + Grade Chip/Dot
         const topRow = `
-          <div class="flex items-start justify-between">
-            <div class="flex items-baseline gap-1">
-              <span class="text-sm sm:text-base font-bold ${weekday === 0 ? 'text-rose-400' : weekday === 6 ? 'text-sky-400' : 'text-white'}">${day}</span>
-              ${isToday ? '<span class="text-[9px] px-1 bg-teal-500 text-slate-950 font-bold rounded">오늘</span>' : ''}
+          <div class="flex items-start justify-between gap-1">
+            <div class="flex items-center gap-1">
+              <span class="text-xs sm:text-base font-extrabold ${isToday ? 'w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-teal-500 text-gray-950 flex items-center justify-center text-[10px] sm:text-xs font-black shadow' : weekday === 0 ? 'text-rose-400' : weekday === 6 ? 'text-sky-400' : 'text-slate-100'}">
+                ${day}
+              </span>
+              ${isToday ? '<span class="hidden sm:inline-block text-[9px] px-1 bg-teal-500 text-slate-950 font-bold rounded">오늘</span>' : ''}
             </div>
-            <span class="text-[10px] sm:text-xs font-semibold px-1.5 py-0.5 rounded ${evalResult.badgeBg} truncate max-w-[65px] sm:max-w-none">
-              ${evalResult.grade}
-            </span>
+            
+            <div class="flex items-center gap-1">
+              <span class="sm:hidden text-[9px] font-black px-1 py-0.2 rounded ${evalResult.badgeBg}">
+                ${evalResult.shortGrade}
+              </span>
+              <span class="hidden sm:inline-block text-[10px] font-bold px-1.5 py-0.5 rounded ${evalResult.badgeBg}">
+                ${evalResult.grade}
+              </span>
+            </div>
           </div>
         `;
 
-        // Middle: Hijri Date
+        // Middle Row: Compact Hijri Date + Special Badge / Qamar dar Aqrab indicator
+        let specialBadgeHtml = "";
+        if (evalResult.qamarStatus.isActive) {
+          specialBadgeHtml += `<div class="text-[8px] sm:text-[9px] text-amber-400 font-bold truncate flex items-center gap-0.5"><span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>🦂 아끄랍</div>`;
+        }
+        if (evalResult.specialTitle) {
+          const shortTitle = evalResult.specialTitle.split(' - ')[0].replace('🏴 ', '').replace('🌟 ', '').replace('🎉 ', '').replace('⚠️ ', '');
+          const isMourn = evalResult.isMourning || evalResult.isSpecialNahas;
+          specialBadgeHtml += `<div class="text-[8px] sm:text-[9px] ${isMourn ? 'text-rose-400' : 'text-emerald-400'} font-bold truncate">${isMourn ? '🏴' : '🌟'} ${shortTitle.slice(0, 7)}</div>`;
+        }
+
         const midRow = `
-          <div class="my-1">
-            <div class="text-[11px] font-medium text-teal-300 font-arabic flex items-center gap-1">
-              <i data-lucide="moon" class="w-3 h-3 text-teal-400 hidden sm:inline"></i>
-              <span>음력 ${hijri.day}일</span>
+          <div class="my-0.5 sm:my-1 space-y-0.5">
+            <div class="text-[9px] sm:text-[11px] font-medium text-teal-300/90 font-arabic flex items-center gap-0.5">
+              <span>음 ${hijri.day}</span>
             </div>
-            ${evalResult.specialTitle ? `<div class="text-[9px] text-red-400 font-bold truncate">⚠️ ${evalResult.specialTitle}</div>` : ''}
+            ${specialBadgeHtml}
           </div>
         `;
 
-        // Bottom: Activity Tags / Key Highlights
+        // Bottom Row: Clean emoji icons
+        const emojis = [];
+        if (evalResult.activities.marriage.status.includes('최상')) emojis.push('💍');
+        if (evalResult.activities.travel.status.includes('길일')) emojis.push('✈️');
+        if (evalResult.activities.business.status.includes('길일')) emojis.push('💼');
+        if (evalResult.activities.building.status.includes('길일')) emojis.push('🏠');
+        if (evalResult.activities.cupping.status.includes('최상')) emojis.push('🩺');
+
         const bottomRow = `
-          <div class="flex items-center gap-1 text-[9px] text-slate-400 flex-wrap mt-auto">
-            ${evalResult.activities.marriage.status.includes('최상') ? '<span title="혼인 길일">💍</span>' : ''}
-            ${evalResult.activities.travel.status.includes('길일') ? '<span title="여행 길일">✈️</span>' : ''}
-            ${evalResult.activities.business.status.includes('길일') ? '<span title="계약 길일">💼</span>' : ''}
-            ${evalResult.activities.building.status.includes('길일') ? '<span title="건축 길일">🏠</span>' : ''}
-            ${evalResult.activities.cupping.status.includes('최상') ? '<span title="사혈 최상">🩺</span>' : ''}
-            ${evalResult.activities.government.status.includes('길일') ? '<span title="청원 길일">🏛️</span>' : ''}
+          <div class="flex items-center gap-0.5 text-[8px] sm:text-[10px] text-slate-400 mt-auto overflow-hidden">
+            ${emojis.slice(0, 3).map(e => `<span>${e}</span>`).join('')}
+            ${emojis.length > 3 ? `<span class="text-[7px] sm:text-[8px] text-slate-500">+${emojis.length - 3}</span>` : ''}
           </div>
         `;
 
@@ -1208,12 +1712,12 @@
         grid.appendChild(cell);
       }
 
-      // Trailing empty days to complete 7-column row
+      // Trailing filler days
       const remainingDays = 7 - ((startDayOfWeek + totalDays) % 7);
       if (remainingDays < 7) {
         for (let i = 0; i < remainingDays; i++) {
           const cell = document.createElement("div");
-          cell.className = "min-h-[100px] sm:min-h-[120px] bg-slate-900/30 p-2 opacity-30 border border-slate-800/40 select-none";
+          cell.className = "min-h-[78px] sm:min-h-[110px] bg-gray-950/40 p-1 sm:p-2 opacity-25 select-none";
           grid.appendChild(cell);
         }
       }
@@ -1221,8 +1725,75 @@
       lucide.createIcons();
     }
 
+    function renderCalendarList() {
+      const year = currentDate.getFullYear();
+      const month = currentDate.getMonth();
+      const lastDayOfMonth = new Date(year, month + 1, 0);
+      const totalDays = lastDayOfMonth.getDate();
+      const wNames = ["일", "월", "화", "수", "목", "금", "토"];
+
+      const listContainer = document.getElementById("calendarList");
+      listContainer.innerHTML = "";
+
+      const now = new Date();
+      const currentRealYear = now.getFullYear();
+      const currentRealMonth = now.getMonth();
+      const currentRealDay = now.getDate();
+
+      for (let day = 1; day <= totalDays; day++) {
+        const d = new Date(year, month, day);
+        const weekday = d.getDay();
+        const hijri = gregorianToHijri(d);
+        const evalResult = evaluateSynthesis(weekday, hijri.day, hijri.month, d);
+
+        const isToday = (year === currentRealYear && month === currentRealMonth && day === currentRealDay);
+
+        const item = document.createElement("div");
+        item.className = `p-3 rounded-2xl bg-gray-900/90 border border-gray-800 flex items-center justify-between gap-3 active:scale-[0.99] transition cursor-pointer ${isToday ? 'ring-2 ring-teal-400 bg-teal-950/40 shadow-lg' : ''}`;
+        item.onclick = () => openDayModal(d, hijri, evalResult);
+
+        let eventTags = "";
+        if (evalResult.qamarStatus.isActive) {
+          eventTags += `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800">🦂 전갈자리 달 (JST)</span>`;
+        }
+        if (evalResult.specialTitle) {
+          eventTags += `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-teal-300">${evalResult.specialTitle}</span>`;
+        }
+
+        item.innerHTML = `
+          <div class="flex items-center space-x-3 min-w-0">
+            <div class="flex flex-col items-center justify-center w-10 h-10 rounded-xl ${isToday ? 'bg-teal-500 text-gray-950' : 'bg-gray-800 text-white'} flex-shrink-0">
+              <span class="text-xs font-extrabold leading-none">${day}</span>
+              <span class="text-[9px] font-medium leading-tight ${isToday ? 'text-gray-950 font-bold' : weekday === 0 ? 'text-rose-400' : weekday === 6 ? 'text-sky-400' : 'text-slate-400'}">${wNames[weekday]}</span>
+            </div>
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold text-white">${year}년 ${month + 1}월 ${day}일</span>
+                <span class="text-[10px] font-semibold text-teal-400 font-arabic">음력 ${hijri.day}일</span>
+                ${isToday ? '<span class="text-[9px] px-1 bg-teal-600 text-white font-bold rounded">오늘</span>' : ''}
+              </div>
+              <div class="flex items-center gap-1 flex-wrap">
+                ${eventTags}
+              </div>
+              <p class="text-[10px] text-slate-400 truncate">${evalResult.lData.dos.slice(0, 2).join(' • ')}</p>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-2 flex-shrink-0">
+            <span class="px-2 py-1 rounded-lg text-[10px] font-bold ${evalResult.badgeBg}">
+              ${evalResult.grade}
+            </span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>
+          </div>
+        `;
+        listContainer.appendChild(item);
+      }
+
+      lucide.createIcons();
+    }
+
     /* =========================================================================
-       7. MODAL POPUP LOGIC
+       7. MODAL / iOS BOTTOM SHEET LOGIC
        ========================================================================= */
     function openDayModal(gregDate, hijri, evalResult) {
       const modal = document.getElementById("dayDetailModal");
@@ -1234,32 +1805,62 @@
       const wName = wNames[gregDate.getDay()];
 
       document.getElementById("modalGregorianDate").textContent = `${y}년 ${m}월 ${d}일 (${wName})`;
-      document.getElementById("modalHijriDate").textContent = `이슬람력 ${hijri.year}년 ${hijri.monthName} ${hijri.day}일 [페르시아 상징 천사: ${evalResult.lData.persianAngel}]`;
+      document.getElementById("modalHijriDate").textContent = `이슬람력 ${hijri.year}년 ${hijri.monthName} ${hijri.day}일 [천사: ${evalResult.lData.persianAngel}]`;
       
       const badge = document.getElementById("modalGradeBadge");
-      badge.textContent = `종합 등급: ${evalResult.grade} (${evalResult.finalScore}점)`;
-      badge.className = `px-2.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide ${evalResult.badgeBg}`;
+      badge.textContent = `종합: ${evalResult.grade} (${evalResult.finalScore}점)`;
+      badge.className = `px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-black uppercase tracking-wide ${evalResult.badgeBg}`;
 
       const nahasAlert = document.getElementById("modalNahasAlert");
-      if (evalResult.isSpecialNahas || evalResult.isMourning) {
+      if (evalResult.isSpecialNahas || evalResult.isMourning || evalResult.specialTitle) {
         nahasAlert.classList.remove("hidden");
-        nahasAlert.textContent = evalResult.specialTitle || "월별 지정 흉일";
+        nahasAlert.textContent = evalResult.specialTitle || "월별 특별일";
+        nahasAlert.className = `px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold ${evalResult.isMourning || evalResult.isSpecialNahas ? 'bg-red-950 text-red-300 border border-red-800' : 'bg-emerald-950 text-emerald-300 border border-emerald-800'}`;
       } else {
         nahasAlert.classList.add("hidden");
       }
 
-      document.getElementById("modalWeekdayBadge").textContent = `요일 기운: ${evalResult.wData.quality}`;
+      document.getElementById("modalWeekdayBadge").textContent = `요일: ${evalResult.wData.quality}`;
 
       // Synthesis Text
-      let synthesisText = `<strong>음력 ${hijri.day}일(${evalResult.lData.grade})</strong>의 기운과 <strong>${evalResult.wData.name}</strong>의 특성이 합성되었습니다. `;
+      let synthesisText = `<strong>음력 ${hijri.day}일(${evalResult.lData.grade})</strong>과 <strong>${evalResult.wData.name}</strong>의 특성이 결합되었습니다. `;
       if (evalResult.finalScore >= 85) {
-        synthesisText += `상승 작용으로 인해 매사에 활력이 넘치며, 특히 <strong>${evalResult.lData.dos.slice(0, 2).join(', ')}</strong>에 최적의 시기입니다.`;
+        synthesisText += `활력이 넘치며, 특히 <strong>${evalResult.lData.dos.slice(0, 2).join(', ')}</strong>에 최적입니다.`;
       } else if (evalResult.finalScore <= 30) {
-        synthesisText += `복합적인 장애와 흉운이 겹치는 시기이므로 중요한 결정, 여행, 확장을 삼가고 <strong>자선(사다까)과 기도</strong>에 힘쓰는 것이 현명합니다.`;
+        synthesisText += `흉운이 겹치므로 중요 일정과 여행을 삼가고 <strong>자선(사다까)과 기도</strong>를 권장합니다.`;
       } else {
-        synthesisText += `활동에 따라 길흉이 갈리므로 권장/금기 항목을 선별하여 신중하게 진행하시기 바랍니다.`;
+        synthesisText += `활동에 따라 길흉이 갈리므로 아래 권장/금기 항목을 참조하시기 바랍니다.`;
       }
       document.getElementById("modalVerdictText").innerHTML = synthesisText;
+
+      // Qamar dar Aqrab Notice in Modal
+      let qamarBoxHtml = "";
+      if (evalResult.qamarStatus.isActive) {
+        qamarBoxHtml = `
+          <div class="p-3.5 rounded-2xl bg-amber-950/40 border border-amber-700/60 space-y-1.5">
+            <div class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400"></i>
+              🦂 카마르 다르 아끄랍 (Qamar dar Aqrab, 전갈자리 달 진입)
+            </div>
+            <div class="text-[11px] sm:text-xs text-amber-200/90 leading-relaxed space-y-1">
+              <p><strong>동경 표준시(JST) 진입 기간:</strong> ${evalResult.qamarStatus.label}</p>
+              <p class="text-slate-300">이슬람 고전 하디스(이맘 자파르 알-사디크 전승): <em>“달이 전갈자리에 머무는 동안 혼인하거나 여행을 떠나는 자는 선한 결실을 보지 못하리라.”</em></p>
+              <p class="text-amber-300 font-semibold">⚠️ <strong>수칙:</strong> 혼인/약혼, 신규 장거리 여행 출발, 중요 계약 서명을 피하고 <strong>자선(사다까)</strong>을 베푸십시오.</p>
+            </div>
+          </div>
+        `;
+      }
+
+      // Check if there is an existing Qamar container or inject into summary box
+      const modalSummaryBox = document.getElementById("modalSummaryBox");
+      const existingQamar = document.getElementById("modalQamarBox");
+      if (existingQamar) existingQamar.remove();
+      if (evalResult.qamarStatus.isActive) {
+        const qDiv = document.createElement("div");
+        qDiv.id = "modalQamarBox";
+        qDiv.innerHTML = qamarBoxHtml;
+        modalSummaryBox.after(qDiv);
+      }
 
       // 6 Activities Grid
       const actGrid = document.getElementById("modalActivitiesGrid");
@@ -1267,10 +1868,10 @@
       Object.keys(evalResult.activities).forEach(key => {
         const act = evalResult.activities[key];
         const div = document.createElement("div");
-        div.className = "p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-between";
+        div.className = "p-2 rounded-xl bg-gray-800/80 border border-gray-700/80 flex items-center justify-between";
         div.innerHTML = `
-          <span class="font-medium text-slate-200 text-xs">${act.name}</span>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded ${act.badge}">${act.status}</span>
+          <span class="font-medium text-slate-200 text-[11px] sm:text-xs">${act.name}</span>
+          <span class="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded ${act.badge}">${act.status}</span>
         `;
         actGrid.appendChild(div);
       });
@@ -1288,22 +1889,36 @@
       // Dua
       document.getElementById("modalDuaBox").innerHTML = `
         <div class="text-teal-200 leading-relaxed">${evalResult.lData.dua}</div>
-        <div class="text-slate-400 text-xs font-sans mt-2">💡 <strong>해설:</strong> 고전 하디스에 전해지는 당일 전용 보호 두아입니다. 출발 전이나 중요한 업무 전 암송하십시오.</div>
+        <div class="text-slate-400 text-[10px] sm:text-xs font-sans mt-1.5">💡 하디스 전승 당일 보호 두아입니다. 중요한 업무 전 암송하십시오.</div>
       `;
 
+      // Reset Sadaqah button state
+      const btn = document.getElementById("sadaqahCheckBtn");
+      btn.className = "px-2 py-1 rounded-lg text-[10px] sm:text-xs font-semibold bg-teal-600/20 text-teal-300 border border-teal-700 hover:bg-teal-600/30 transition flex items-center gap-1";
+      btn.innerHTML = `<i data-lucide="check" class="w-3 h-3"></i> 자선(사다까) 완료`;
+
       modal.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
       lucide.createIcons();
     }
 
     function closeModal() {
-      document.getElementById("dayDetailModal").classList.add("hidden");
+      const modal = document.getElementById("dayDetailModal");
+      modal.classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function handleBackdropClick(event) {
+      if (event.target.id === "dayDetailModal") {
+        closeModal();
+      }
     }
 
     function toggleSadaqah() {
       const btn = document.getElementById("sadaqahCheckBtn");
       btn.classList.toggle("bg-emerald-600");
       btn.classList.toggle("text-white");
-      btn.innerHTML = `<i data-lucide="check-check" class="w-3.5 h-3.5"></i> 자선 완료 (액운 소멸됨)`;
+      btn.innerHTML = `<i data-lucide="check-check" class="w-3 h-3"></i> 자선 완료 (액운 소멸됨)`;
       lucide.createIcons();
     }
 
@@ -1319,32 +1934,32 @@
 
       const resDiv = document.getElementById("simulationResult");
       resDiv.innerHTML = `
-        <div class="flex items-start justify-between flex-wrap gap-2 border-b border-slate-800 pb-4">
+        <div class="flex items-start justify-between flex-wrap gap-2 border-b border-gray-800 pb-3">
           <div>
-            <div class="text-xs text-slate-400">조합: ${WEEKDAYS_DB[weekday].name} + 음력 ${lunarDay}일 (${HIJRI_MONTH_NAMES[month]})</div>
-            <h3 class="text-2xl font-black text-white mt-1">합성 판정: <span class="${evalResult.gradeColor}">${evalResult.grade}</span> (${evalResult.finalScore}점)</h3>
+            <div class="text-[11px] sm:text-xs text-slate-400">조합: ${WEEKDAYS_DB[weekday].name} + 음력 ${lunarDay}일 (${HIJRI_MONTH_NAMES[month]})</div>
+            <h3 class="text-base sm:text-xl font-black text-white mt-1">합성 판정: <span class="${evalResult.gradeColor}">${evalResult.grade}</span> (${evalResult.finalScore}점)</h3>
           </div>
-          <span class="px-3 py-1 rounded-full text-xs font-extrabold ${evalResult.badgeBg}">${evalResult.lData.persianAngel}</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold ${evalResult.badgeBg}">${evalResult.lData.persianAngel}</span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 text-xs sm:text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 text-xs">
           <div class="space-y-1">
-            <div class="font-bold text-slate-400">📜 성서/하디스 유래:</div>
-            <p class="text-slate-300">${evalResult.lData.history}</p>
+            <div class="font-bold text-slate-400 text-[11px]">📜 성서/하디스 유래:</div>
+            <p class="text-slate-300 text-[11px] sm:text-xs leading-relaxed">${evalResult.lData.history}</p>
           </div>
           <div class="space-y-1">
-            <div class="font-bold text-slate-400">⚡ 요일 고유 특성:</div>
-            <p class="text-slate-300">${evalResult.wData.quality}</p>
+            <div class="font-bold text-slate-400 text-[11px]">⚡ 요일 고유 특성:</div>
+            <p class="text-slate-300 text-[11px] sm:text-xs leading-relaxed">${evalResult.wData.quality}</p>
           </div>
         </div>
 
-        <div class="mt-4 pt-4 border-t border-slate-800">
-          <div class="font-bold text-slate-300 text-xs mb-2">활동별 시뮬레이션 결과:</div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 text-xs">
+        <div class="mt-3 pt-3 border-t border-gray-800">
+          <div class="font-bold text-slate-300 text-[11px] sm:text-xs mb-2">활동별 시뮬레이션 결과:</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-1.5 text-xs">
             ${Object.keys(evalResult.activities).map(k => `
-              <div class="p-2 rounded-lg bg-slate-800 border border-slate-700 text-center">
-                <div class="text-slate-400 text-[11px]">${evalResult.activities[k].name}</div>
-                <div class="font-bold mt-0.5 ${evalResult.activities[k].status.includes('길') ? 'text-emerald-400' : evalResult.activities[k].status.includes('금기') || evalResult.activities[k].status.includes('불리') ? 'text-rose-400' : 'text-slate-300'}">
+              <div class="p-2 rounded-lg bg-gray-800 border border-gray-700 text-center">
+                <div class="text-slate-400 text-[10px]">${evalResult.activities[k].name}</div>
+                <div class="font-bold text-[11px] mt-0.5 ${evalResult.activities[k].status.includes('길') ? 'text-emerald-400' : evalResult.activities[k].status.includes('금기') || evalResult.activities[k].status.includes('불리') ? 'text-rose-400' : 'text-slate-300'}">
                   ${evalResult.activities[k].status}
                 </div>
               </div>
